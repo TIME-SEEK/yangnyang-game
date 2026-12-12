@@ -808,6 +808,9 @@ function fsLabel(){const on=!!(document.fullscreenElement||document.webkitFullsc
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{fsLabel();setTimeout(resize,100);}));
 for(const id of ['fsBtn','fsHome'])document.getElementById(id).onclick=toggleFS;
 if(fsOK())document.getElementById('fsHome').classList.remove('hide');
+// 폰에서는 처음 화면을 누를 때 자동으로 전체화면을 한 번 시도해요 (홈 화면 앱으로 열었으면 이미 전체화면이라 건너뜀)
+let autoFs=false;addEventListener('pointerdown',()=>{if(autoFs)return;autoFs=true;const standalone=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+ if(!standalone&&matchMedia('(pointer:coarse)').matches&&fsOK()&&!(document.fullscreenElement||document.webkitFullscreenElement))toggleFS();},true);
 function hideGameUI(){['items','move','fuel','menuBtn','sndBtn','fsBtn'].forEach(i=>show(i,false));}
 function rollEnv(st){const c=CHAPTERS[st.ci];const map=c.maps[st.si]||pickA(c.maps);return {map,timeK:pickA(c.times),weatherK:pickA(c.weathers)};}
 function begin(mode,units,env,stage){
