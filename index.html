@@ -26,7 +26,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .hide{display:none!important}
 button{font-family:inherit;border:0;cursor:pointer;color:inherit;background:none}
 button:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
-#items{position:absolute;left:calc(1.2% + var(--sl));bottom:calc(2.4% + var(--sb));display:flex;gap:.45em}
+#items{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(2.4% + var(--sb));display:flex;gap:.45em}
 .it{position:relative;width:4.1em;height:4.5em;border-radius:1em;background:#fff;box-shadow:0 .2em 0 #c9c0e3;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .it img{width:2.4em;height:2.4em;object-fit:contain;pointer-events:none}
 .it span{font-size:.72em;margin-top:.15em}
@@ -34,11 +34,16 @@ button:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
 .it b.ad{background:#5a3d00;color:#ffd84d}
 .it.sel{background:#fff4c2;box-shadow:0 0 0 .2em #f5a623,0 .2em 0 #c98a12}
 .it.off{opacity:.45}
-#itemInfo{position:absolute;left:calc(1.2% + var(--sl));bottom:calc(2.4% + var(--sb) + 6.4em);background:rgba(255,255,255,.88);border-radius:1em;padding:.25em .8em;font-size:.8em;color:#3b3355;pointer-events:none}
+#itemInfo{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;bottom:calc(2.4% + var(--sb) + 6.4em);background:rgba(255,255,255,.88);border-radius:1em;padding:.25em .8em;font-size:.8em;color:#3b3355;pointer-events:none}
 #rc{position:absolute;right:calc(1.4% + var(--sr));bottom:calc(2.4% + var(--sb));display:flex;flex-direction:column;align-items:flex-end;gap:.45em;pointer-events:none}
 #rc>*{pointer-events:auto}.rcrow{display:flex;gap:.4em}
-#move{display:flex;gap:.5em}
-#move button{width:4.3em;height:4.3em;border-radius:50%;background:#fff;box-shadow:0 .25em 0 #c9c0e3;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .06s;touch-action:none}
+/* 이동: 왼손 엄지(왼쪽 아래 ◀ ▶), 점프: 오른손 엄지(오른쪽 아래), 무기: 가운데 아래 */
+#lc{position:absolute;left:calc(1.4% + var(--sl));bottom:calc(2.4% + var(--sb));display:flex;flex-direction:column;align-items:flex-start;gap:.45em}
+#jumpBox button{width:4.6em;height:4.6em;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;transition:transform .06s;background:radial-gradient(circle at 38% 30%,#ffffff,#dff2ff 70%);box-shadow:0 .25em 0 #a9cde6,0 .4em .7em rgba(60,40,100,.2),inset 0 .12em 0 #fff}
+#jumpBox button.on,#jumpBox button:active{transform:translateY(.15em) scale(.94);background:#fff4c2}#jumpBox svg{width:1.6em;height:1.6em}#jumpBox small{font-size:.6em;line-height:1;margin-top:-.1em}
+#lc #fuel{width:9.6em}
+#move{display:flex;gap:.7em}
+#move button{width:4.6em;height:4.6em;border-radius:50%;background:#fff;box-shadow:0 .25em 0 #c9c0e3;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .06s;touch-action:none}
 #move button.on,#move button:active{transform:translateY(.15em) scale(.94);background:#fff4c2;box-shadow:0 .1em 0 #c98a12}
 #move #mvJ{width:3.6em;height:3.6em;background:#e9f7ff}#move small{font-size:.6em;line-height:1;margin-top:-.1em}
 #move.empty #mvL,#move.empty #mvR{opacity:.45}
@@ -115,10 +120,10 @@ h2{font-weight:400;font-size:2.2em;line-height:1.1}
 #tip{position:absolute;left:50%;top:25%;transform:translateX(-50%);background:#fffaf2;border-radius:1.1em;padding:.6em 1.1em;max-width:min(64%,30em);font-size:.95em;line-height:1.45;box-shadow:0 .4em 1.2em rgba(0,0,0,.25);z-index:3;pointer-events:none;text-align:center;animation:tipb 1.6s ease-in-out infinite;border:.15em solid #ffb3cf}
 #tip b{display:block;color:#ff6f9a;font-weight:400;font-size:1.1em}
 @keyframes tipb{50%{transform:translateX(-50%) translateY(-.3em)}}
-#stage.aiming #items,#stage.aiming #itemInfo,#stage.aiming #move,#stage.aiming .rcrow{opacity:.3;transition:opacity .2s}
-#items,#itemInfo,#move,.rcrow{transition:opacity .2s}
+#stage.aiming #items,#stage.aiming #itemInfo,#stage.aiming #move,#stage.aiming #jumpBox,#stage.aiming #fuel,#stage.aiming .rcrow{opacity:.3;transition:opacity .2s}
+#items,#itemInfo,#move,#jumpBox,#fuel,.rcrow{transition:opacity .2s}
 @media (max-height:460px){.it{width:3.5em;height:3.85em;background:rgba(255,255,255,.82)}.it img{width:2em;height:2em}.it span{font-size:.66em}#items{gap:.35em}
- #move button{width:3.8em;height:3.8em;background:rgba(255,255,255,.82)}#move #mvJ{width:3.2em;height:3.2em;background:rgba(233,247,255,.85)}#itemInfo{bottom:calc(2.4% + var(--sb) + 5.5em);font-size:.74em}#fuel{width:10em}}
+ #move button,#jumpBox button{width:4.1em;height:4.1em}#itemInfo{bottom:calc(2.4% + var(--sb) + 5.5em);font-size:.74em}#lc #fuel{width:8.6em}}
 .alist{display:flex;flex-direction:column;gap:.4em;margin-top:.6em;text-align:left;min-width:min(30em,80vw)}
 .arow{display:flex;align-items:center;gap:.6em;background:#fff;border-radius:1em;padding:.45em .8em}
 .arow .ic{font-size:1.4em;color:#d9cfee;width:1.3em;text-align:center}.arow.done .ic{color:#f5a623}
@@ -145,14 +150,16 @@ h2{font-weight:400;font-size:2.2em;line-height:1.1}
   <div id="items" class="hide"></div>
   <div id="itemInfo" class="hide"></div>
   <div id="tip" class="hide"></div>
-  <div id="rc">
-  <div class="rcrow"><button id="fsBtn" class="hide">전체화면</button><button id="sndBtn" class="hide"></button><button id="menuBtn" class="hide" aria-label="일시정지">Ⅱ 멈춤</button></div>
+  <div id="lc">
   <div id="fuel" class="hide"><i></i></div>
   <div id="move" class="hide">
     <button id="mvL" aria-label="왼쪽으로 이동"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#3b3355" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button id="mvJ" aria-label="점프"><svg viewBox="0 0 24 24"><path d="M5 15 L12 8 L19 15" fill="none" stroke="#3b3355" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><small>점프</small></button>
     <button id="mvR" aria-label="오른쪽으로 이동"><svg viewBox="0 0 24 24"><path d="M9 5 L16 12 L9 19" fill="none" stroke="#3b3355" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
+  </div>
+  <div id="rc">
+  <div class="rcrow"><button id="fsBtn" class="hide">전체화면</button><button id="sndBtn" class="hide"></button><button id="menuBtn" class="hide" aria-label="일시정지">Ⅱ 멈춤</button></div>
+  <div id="jumpBox" class="hide"><button id="mvJ" aria-label="점프"><svg viewBox="0 0 24 24"><path d="M5 15 L12 8 L19 15" fill="none" stroke="#3b3355" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><small>점프</small></button></div>
   </div>
 
   <div id="home" class="ov">
@@ -470,7 +477,8 @@ const floorMax=()=>S.map.void?H+220:H-24;
 /* =====================================================================
    5. 유닛 (팀 구조: 1대1, 2대2, 3대3, 보스전 모두 같은 방식)
    ===================================================================== */
-const ENEMY_NAMES={cat:['냥이','치즈냥','줄무늬냥'],cat2:['회색냥','구름냥'],lamb:['양이','몽실양','곱슬양'],lamb2:['파랑양','솜사탕양']};
+// 주인공 이름은 양이·냥이 (aiden 확정). 같은 모습이면 같은 이름, 색이 다른 친구만 다른 이름
+const ENEMY_NAMES={cat:['냥이'],cat2:['회색냥','구름냥'],lamb:['양이'],lamb2:['파랑양','솜사탕양']};
 function makeUnit(o){const items=Object.fromEntries(ITEM_ORDER.map(k=>[k,ITEMS[k].count]));
  return Object.assign({x:0,y:0,vy:0,hp:100,maxHp:100,face:1,anim:'idle',animT:0,items,sel:'ball',fuel:100,scale:1,down:false,shield:0,maxShield:0,ai:{ae:3,pe:.05}},o);}
 function hand(u){if(u.sprite==='cloudboss')return [u.x,u.y-40];return [u.x-12*u.face*u.scale,u.y-56*u.scale];}
@@ -490,7 +498,7 @@ function buildStageUnits(st){
  const sk={ae:lerp(DIFF.aim,d)+(help?DIFF.helpAim:0),pe:lerp(DIFF.power,d),sp:lerp(DIFF.special,d)*(help?.5:1)};
  const u=[makeUnit({team:0,control:'human',lead:true,sprite:mine,name:mine==='lamb'?'양이':'냥이',label:'나',hat:hat.on||''})];
  {const me=u[0];me.hp=me.maxHp=100+lvl('hp')*10;me.items.fish+=lvl('fish');/* 특수 무기는 모두 1개 고정, 상점 강화는 데미지(+10%씩) */}
- if(st.ally)u.push(makeUnit({team:0,control:'ai',sprite:ally2,name:mine==='lamb'?'꽁이':'꽁냥',label:'동료',ai:{ae:2.5,pe:.04}}));
+ if(st.ally)u.push(makeUnit({team:0,control:'ai',sprite:ally2,name:mine==='lamb'?'파랑양':'회색냥',label:'동료',ai:{ae:2.5,pe:.04}}));
  const baseHp=lerp(DIFF.foeHp,d)*hm;
  if(st.boss){const b=BOSSES[CHAPTERS[st.ci].boss];const dl=stageD(st),hp=Math.round(lerp(DIFF.bossHp,dl)*hm);
   u.push(makeUnit({team:1,control:'ai',sprite:b.sprite||foe,name:b.name,label:'보스',boss:b,hp,maxHp:hp,scale:b.scale||1,fly:!!b.fly,shield:b.shield||0,maxShield:b.shield||0,ai:{ae:lerp(DIFF.aim,dl)+lerp(DIFF.bossAim,dl)+(help?DIFF.helpAim:0),pe:sk.pe,sp:sk.sp}}));
@@ -756,7 +764,7 @@ function throwAt(u,vx,vy,item,after,wt){wt=wt||.32;S.pend={u,vx,vy,item,after};S
 const TIPS=['',
  '<b>① 던지기</b>화면 아무 곳이나 꾹 눌러서 <u>뒤로 당겼다가</u> 놓아요.<br>많이 당길수록 멀리 날아가요!',
  '<b>② 바람 보기</b>맨 위 가운데 <u>바람 화살표</u>를 보세요. 그쪽으로 휘어 날아가요.<br>점선 조준선을 보고 힘을 맞춰 봐요!',
- '<b>③ 무기 · 이동</b>왼쪽 아래에서 <u>특수 무기</u>를 골라 보세요 (개수가 적으니 아껴요!).<br>오른쪽 ◀ ▶ 로 걷고 ▲ 로 점프해서 자리를 잡아요.'];
+ '<b>③ 무기 · 이동</b>가운데 아래에서 <u>특수 무기</u>를 골라 보세요 (하나씩뿐이니 아껴요!).<br>왼쪽 ◀ ▶ 로 걷고, 오른쪽 ▲ 로 점프해서 자리를 잡아요.'];
 function showTip(n){const el=document.getElementById('tip');if(!TIPS[n]){show('tip',false);S.tutOn=false;return;}el.innerHTML=TIPS[n];show('tip',true);if(n>=TIPS.length-1)store.set('tut',1);}
 function fire(u,vx,vy,item){if(u.control==='human')show('tip',false);
  item=item||u.sel;if(u.items[item]!==undefined&&u.items[item]<=0)item='ball';
@@ -880,7 +888,7 @@ bindMove('mvL',-1);bindMove('mvR',1);
 document.getElementById('mvJ').addEventListener('pointerdown',e=>{e.preventDefault();jump();});
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft')moveDir=-1;if(e.key==='ArrowRight')moveDir=1;if(e.key==='ArrowUp'||e.key===' ')jump();});
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')moveDir=0;});
-const MOVE_SPEED=115,FUEL_PER_PX=.6,JUMP_COST=18;
+const MOVE_SPEED=95,FUEL_PER_PX=1.6,JUMP_COST=25;// 한 턴에 약 60px(몸 2개 정도)만 걸을 수 있어요, 점프는 4번까지
 function updateMove(dt){if(!S||S.state!=='aim'||!moveDir||drag)return;const u=S.cur;if(u.fly)return;
  const gy=hgt[Math.round(u.x)],air=u.y<gy-1;if(!air&&u.fuel<=0)return;
  const nx=clamp(u.x+moveDir*MOVE_SPEED*dt,20,W-20),ny=hgt[Math.round(nx)];
@@ -960,7 +968,7 @@ function render(dt){
 /* =====================================================================
    15. 시작 · 결과 · 화면
    ===================================================================== */
-function show(id,on){document.getElementById(id).classList.toggle('hide',!on);}
+function show(id,on){document.getElementById(id).classList.toggle('hide',!on);if(id==='move')document.getElementById('jumpBox').classList.toggle('hide',!on);}
 // 전체화면: 브라우저가 허락할 때만 버튼이 보여요 (아이폰 사파리·일부 앱 안에서는 막혀 있어요)
 const fsOK=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
 function toggleFS(){const d=document,el=d.documentElement;
@@ -1119,7 +1127,7 @@ document.getElementById('fMode').addEventListener('click',e=>{const b=e.target.c
 document.getElementById('toFriend').onclick=()=>{buildFriend();show('friend',true);};
 document.getElementById('fBack').onclick=()=>show('friend',false);
 document.getElementById('fStart').onclick=startFriend;
-function startFriend(){const n=+fMode[0];const u=[];const A=['양이','꽁이','몽실'],B=['냥이','꽁냥','치즈'];
+function startFriend(){const n=+fMode[0];const u=[];const A=['양이','파랑양','양이2'],B=['냥이','회색냥','냥이2'];
  for(let i=0;i<n;i++)u.push(makeUnit({team:0,control:'human',sprite:i%2?'lamb2':'lamb',name:A[i],label:'1P'}));
  for(let i=0;i<n;i++)u.push(makeUnit({team:1,control:'human',sprite:i%2?'cat2':'cat',name:B[i],label:'2P'}));
  const mk=pickA(Object.keys(MAPS)),sp=MAPS[mk].space;begin('friend',u,{map:mk,timeK:sp?'space':pickA(['day','sunset','night']),weatherK:pickA(sp?['clear','meteor','solarwind']:Object.keys(WEATHERS).filter(w=>w!=='meteor'&&w!=='solarwind'))},null);}
