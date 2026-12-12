@@ -68,7 +68,7 @@ h2{font-weight:400;font-size:2.2em;line-height:1.1}
 #home{z-index:4;background:linear-gradient(160deg,#ffe1ec,#e6dcff 55%,#d6efff);backdrop-filter:none;flex-direction:column;justify-content:flex-start;padding:2.2% calc(3% + var(--sr)) calc(1.5% + var(--sb)) calc(3% + var(--sl))}
 .top{display:flex;align-items:center;gap:.5em;width:100%;flex-wrap:wrap}
 .top h1{font-weight:400;font-size:1.8em;white-space:nowrap;color:#ff6f9a;flex:1;line-height:1}
-@media (max-width:900px){.top h1{font-size:1.4em!important}.top h1 small{display:none}.pill{font-size:.85em}}
+@media (max-width:900px){.top h1{font-size:1.4em!important}.top h1 small{display:none}.pill{font-size:.85em;padding:.35em .7em;gap:.25em}.top{gap:.35em}}
 .top h1 small{font-size:.45em;color:#9a8fb8;margin-left:.4em}
 .pill{background:#fff;border-radius:2em;padding:.4em .9em;box-shadow:0 .15em 0 #d9cfee;display:flex;align-items:center;gap:.35em;font-size:.95em;min-height:2.6em}
 .pill img{width:1.7em;height:1.7em}
@@ -167,6 +167,7 @@ h2{font-weight:400;font-size:2.2em;line-height:1.1}
       <button class="pill" id="swapChar"></button>
       <button class="pill hide" id="fsHome">전체화면</button>
       <button class="pill" id="sndHome"></button>
+      <button class="pill" id="langBtn">EN</button>
       <button class="pill" id="toFriend">친구랑 한 폰 대결</button>
       <button class="pill" id="toAch">업적 <span id="achTxt"></span></button>
       <button class="pill" id="toShop"><span class="coin"></span><span id="coinTxt">0</span> · 상점</button>
@@ -201,6 +202,16 @@ h2{font-weight:400;font-size:2.2em;line-height:1.1}
 <div id="rotate"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2" fill="none" stroke="#ffd84d" stroke-width="1.6"/><path d="M3 14 a9 9 0 0 0 6 7" fill="none" stroke="#fff" stroke-width="1.6"/></svg>폰을 가로로 돌려주세요</div>
 
 <script>
+// ── 언어(한국어/English) ── 버튼을 누르면 yn_lang에 저장하고 새로고침해요
+let LANG=(()=>{try{const v=JSON.parse(localStorage.getItem('yn_lang'));if(v==='ko'||v==='en')return v;}catch(e){}return /^ko/i.test(navigator.language||'ko')?'ko':'en';})();
+const EN={"메에~ 메롱!": "Baa~ Nyeh-nyeh!", "음매~ 어디 던지는 거야?": "Moo~ Where are you even aiming?", "메에헤헤~ 안 맞았지롱": "Baa-ha-ha~ Missed me!", "음매애~ 바람 탓 금지!": "Moo~ Don't blame the wind!", "메에~ 나 여기 있지롱": "Baa~ I'm right here!", "메에~ 휴 아깝지롱!": "Baa~ Phew, so close!", "음매? 간지러워~": "Moo? That tickles~", "메에~ 살짝 빗나갔네": "Baa~ Just a little off", "메에에~ 이겼다!": "Baaa~ I won!", "음매~ 또 해볼래? 메롱": "Moo~ Wanna go again? Nyeh!", "메에헤헤~ 실력 차이지롱": "Baa-ha-ha~ Skill difference!", "메에에엥~ 으앙": "Baaaah~ Waaah", "음매애… 흑흑": "Moooo… sniff sniff", "메엥… 다시 해!": "Baaah… Rematch!", "메엣! 아야!": "Baa! Ouch!", "음매앗!": "Moo-ack!", "메에?!": "Baa?!", "메에엥…": "Baaah…", "음매애…": "Moooo…", "냐하하~ 메롱!": "Nya-ha-ha~ Nyeh-nyeh!", "야옹~ 어디 던지냥?": "Meow~ Where are you aiming, nya?", "냥냥~ 하나도 안 맞았다냥": "Nyan-nyan~ Didn't even touch me, nya", "미야옹~ 바람 탓 하지 마냥": "Mya-ow~ Don't blame the wind, nya", "골골~ 나 여기 있다냥": "Purr~ I'm right here, nya", "냐앙~ 아깝다냥!": "Nyaa~ So close, nya!", "골골~ 간지럽다냥": "Purr~ That tickles, nya", "냥? 살짝 빗나갔다냥": "Nya? Just a little off, nya", "야옹~ 이겼다냥!": "Meow~ I won, nya!", "냥냥~ 또 해볼래? 메롱": "Nyan-nyan~ Wanna go again? Nyeh!", "미야옹~ 실력 차이다냥": "Mya-ow~ Skill difference, nya", "냐아앙~ 으앙": "Nyaaang~ Waaah", "미야아… 흑흑": "Myaaa… sniff sniff", "냐앙… 억울하다냥": "Nyaa… Not fair, nya", "냥?! 아야!": "Nya?! Ouch!", "캬악!": "Hiss!", "냐앗!": "Nyat!", "냐아앙…": "Nyaaang…", "미야아…": "Myaaa…", "우르릉~ 메롱!": "Rumble~ Nyeh-nyeh!", "쿠르릉 하하하~": "Ka-rumble, ha-ha-ha~", "우르르~ 안 닿지롱": "Rumble~ Can't reach me!", "우르르쾅~ 내가 이겼다!": "Ka-BOOM~ I win!", "주룩주룩… 으앙": "Drip drip… Waaah", "우릉?!": "Rum?!", "쏴아아…": "Whooosh…", "깡총깡총~ 메롱!": "Hop hop~ Nyeh-nyeh!", "쿵덕쿵덕~ 떡 맛 볼래?": "Pound pound~ Want a taste of rice cake?", "깡총~ 여기까지 못 오지롱": "Hop~ You can't reach me here!", "깡총~ 달나라 최고!": "Hop~ The moon is the best!", "깡… 흑흑 떡 먹고 싶어": "Hop… sniff, I want rice cake", "깡?!": "Hop?!", "깡총…": "Hop…", "후후후~ 차갑지롱?": "Heh-heh~ Chilly, isn't it?", "뽀드득~ 메롱!": "Crunch~ Nyeh-nyeh!", "뽀드득~ 이겼다!": "Crunch~ I won!", "녹는다… 으앙": "I'm melting… Waaah", "뽀직!": "Crack!", "스르륵…": "Fssshh…", "양털": "Wool", "기본 무기 · 무한 · 데미지는 제일 약해요": "Basic weapon · Unlimited · Weakest damage", "털실 그물": "Yarn Net", "맞은 상대는 꽁꽁 묶여서 공격 차례를 한 번 쉬어요": "Wraps up the target so they skip their next attack", "별사탕": "Star Candy", "별사탕 5개가 부채꼴로 한꺼번에 날아가요": "Fires 5 star candies at once in a fan", "달 폭탄": "Moon Bomb", "통통 2번 튀고 그때마다 터진 뒤 크게 쾅!": "Bounces twice, popping each time, then a big BOOM!", "폭탄": "Bomb", "땅을 크게 파내는 대폭발": "Huge blast that digs a big crater", "꽁치 미사일": "Saury Missile", "상대를 쫓아가서 맞혀요 (광고 보상)": "Chases the target and hits it (ad reward)", "떡": "Rice Cake", "꽃동산": "Flower Hill", "벚꽃길": "Cherry Blossom Lane", "눈 언덕": "Snowy Hill", "모래섬": "Sand Island", "지붕 위 결투": "Rooftop Duel", "과자 성": "Cookie Castle", "사탕 협곡": "Candy Canyon", "단풍 숲": "Maple Forest", "달빛 숲": "Moonlit Forest", "달 표면": "Moon Surface", "별사탕 행성": "Star Candy Planet", "구름 섬": "Cloud Islands", "낮": "Day", "노을": "Sunset", "밤": "Night", "우주": "Space", "맑음": "Clear", "꽃잎바람": "Petal Breeze", "무지개": "Rainbow", "비": "Rain", "폭풍·번개": "Storm", "눈": "Snow", "안개": "Fog", "돌풍": "Gusts", "강풍": "Strong Wind", "별똥별": "Shooting Stars", "우주 바람": "Space Wind", "골목대장": "Neighborhood Bully", "공 3개를 한꺼번에 던져요": "Throws 3 balls at once", "먹구름 대왕": "Storm Cloud King", "하늘에 떠서 번개를 내려요": "Floats in the sky and drops lightning", "그림자 대장": "Shadow Boss", "맞으면 순간이동해요": "Teleports when hit", "눈사람 장군": "Snowman General", "보호막 + 거대 눈덩이": "Shield + giant snowball", "달토끼 대왕": "Moon Rabbit King", "떡을 던지고, 하늘에서 떡방아를 내려요": "Throws rice cakes and drops a giant pestle from the sky", "봄 소풍": "Spring Picnic", "꽃 핀 동산으로 소풍 갔다가 시작된 첫 대결! 골목대장이 기다려요": "A picnic on a blooming hill turns into the first battle! The Neighborhood Bully awaits", "여름 바닷가": "Summer Beach", "모래섬과 구름 섬을 건너는 여름 휴가, 하늘에서 먹구름이 몰려와요": "A summer trip across sand and cloud islands, with storm clouds rolling in", "가을 달밤": "Autumn Moon Night", "단풍 숲을 지나 달빛 아래 지붕 위까지, 그림자 대장이 숨어 있어요": "Through the maple forest to the moonlit rooftops, where the Shadow Boss hides", "겨울 과자 왕국": "Winter Candy Kingdom", "눈 내린 과자 성과 사탕 협곡, 눈사람 장군이 왕국을 지켜요": "A snowy cookie castle and candy canyon, guarded by the Snowman General", "꿈나라 우주": "Dreamland Space", "꿈속에서 떠난 우주 여행! 중력이 약해서 던진 물건이 둥실둥실 멀리 날아가요": "A space trip in your dreams! Gravity is weak, so everything floats far away", "남은 체력 50 이상": "50+ HP left", "특수 무기 없이 승리": "Win without special weapons", "3번 이상 명중": "Hit 3+ times", "별사탕으로 마무리": "Finish with Star Candy", "한 방에 30 이상": "30+ damage in one hit", "이동 없이 승리": "Win without moving", "소리 끔": "Sound off", "효과음만": "Effects only", "소리 켬": "Sound on", "분홍 리본": "Pink Ribbon", "데이지 꽃핀": "Daisy Pin", "밀짚모자": "Straw Hat", "고깔모자": "Party Hat", "별 머리띠": "Star Headband", "작은 왕관": "Tiny Crown", "냥이": "Nyangi", "회색냥": "Gray Nyangi", "양이": "Yangi", "파랑양": "Blue Yangi", "나": "Me", "동료": "Ally", "보스": "Boss", "부하": "Minion", "상대": "Rival", "바람": "Wind", "{0}P 차례": "P{0}'s turn", "내 차례": "My turn", "동료 차례": "Ally's turn", "보스 차례": "Boss's turn", "상대 차례": "Rival's turn", "화면을 뒤로 당겼다가 놓으세요!": "Pull back on the screen, then let go!", "더 당겨 주세요 · 여기서 놓으면 취소": "Pull a bit more · Release here to cancel", "힘": "Power", "<b>① 던지기</b>화면 아무 곳이나 꾹 눌러서 <u>뒤로 당겼다가</u> 놓아요.<br>많이 당길수록 멀리 날아가요!": "<b>① Throw</b>Press anywhere on the screen, <u>pull back</u>, and let go.<br>The farther you pull, the farther it flies!", "<b>② 바람 보기</b>맨 위 가운데 <u>바람 화살표</u>를 보세요. 그쪽으로 휘어 날아가요.<br>점선 조준선을 보고 힘을 맞춰 봐요!": "<b>② Check the wind</b>Look at the <u>wind arrow</u> at the top center. Throws curve that way.<br>Use the dotted aim line to set your power!", "<b>③ 무기 · 이동</b>오른쪽 아래에서 <u>특수 무기</u>를 골라 보세요 (하나씩뿐이니 아껴요!).<br>왼쪽 <u>동그란 조이스틱</u>을 밀면 걷고, 대각선 위로 꾹 누르면 점프해요.": "<b>③ Weapons · Moving</b>Pick a <u>special weapon</u> at the bottom right (only one each, so save them!).<br>Push the round <u>joystick</u> on the left to walk, and hold it diagonally up to jump.", "돌풍!": "Gust!", "막음 ": "Blocked ", "크리티컬! -": "Critical! -", "꽁꽁!": "Wrapped!", "{0} 낙하!": "{0} incoming!", "먹구름 번개!": "Storm cloud lightning!", "쿵덕쿵덕~ 떡방아!": "Pound pound~ Giant pestle!", "떡방아 쿵덕!": "Pestle POUND!", "번개!": "Lightning!", "냥?! 털실에 꽁꽁~ 못 던지겠다냥!": "Nya?! All tangled in yarn~ Can't throw, nya!", "메에?! 털실에 묶여서 못 던지겠어~": "Baa?! Tied up in yarn, I can't throw~", "{0} 꽁꽁 묶여서 한 번 쉬어요!": "{0} is tied up and skips a turn!", "{0} 차례!": "{0}'s turn!", "{0}P {1} 차례!": "P{0} {1}'s turn!", "내 차례!": "My turn!", "크리티컬!!": "Critical!!", "아얏! 크리티컬 맞았다": "Ow! Took a critical hit", "대박 명중!": "Huge hit!", "아야! 크게 맞았다": "Ouch! That one hurt", "명중!": "Hit!", "맞았다…": "Got hit…", "아깝다! 조금만 더!": "So close! Just a bit more!", "휴~ 아깝게 빗나감!": "Phew~ Barely missed!", "빗나감": "Miss", "상대가 빗나갔다!": "The rival missed!", "그림자 대장이 사라졌다!": "The Shadow Boss vanished!", "시간 초과!": "Time's up!", "조준 중…": "Aiming…", "전체화면 끄기": "Exit full screen", "전체화면": "Full screen", "보스전! {0}": "Boss battle! {0}", "스테이지 {0}": "Stage {0}", "친구 대결!": "Friend battle!", "<div class=\"foe\"><img src=\"{0}\" alt=\"\">{1} (동료)</div>": "<div class=\"foe\"><img src=\"{0}\" alt=\"\">{1} (Ally)</div>", "보스전 ": "Boss Battle ", "스테이지 ": "Stage ", "<span>약한 중력</span>": "<span>Low gravity</span>", "<span>도움 모드: 상대가 조금 약해져요</span>": "<span>Help mode: rivals are a bit weaker</span>", " <span class=\"ok\">달성</span>": " <span class=\"ok\">Done</span>", "<button class=\"btn w\" id=\"iReroll\">날씨 다시 뽑기</button>": "<button class=\"btn w\" id=\"iReroll\">Reroll weather</button>", "<h2 style=\"color:{0}\">{1}{2}</h2>\n  <div class=\"sub\">{3}장 {4}{5}</div>\n  <div class=\"env\"><span>{6}</span><span>{7}</span><span>{8}</span>{9}{10}</div>\n  <div class=\"foes\">{11}{12}{13}</div>\n  <div class=\"ms\"><div><b>★</b>승리하기</div>{14}</div>\n  <div class=\"row2\"><button class=\"btn w\" id=\"iBack\">뒤로</button>{15}<button class=\"btn y\" id=\"iGo\">출발!</button></div>": "<h2 style=\"color:{0}\">{1}{2}</h2>\n  <div class=\"sub\">Ch.{3} {4}{5}</div>\n  <div class=\"env\"><span>{6}</span><span>{7}</span><span>{8}</span>{9}{10}</div>\n  <div class=\"foes\">{11}{12}{13}</div>\n  <div class=\"ms\"><div><b>★</b>Win</div>{14}</div>\n  <div class=\"row2\"><button class=\"btn w\" id=\"iBack\">Back</button>{15}<button class=\"btn y\" id=\"iGo\">Go!</button></div>", "{0}턴 안에 승리": "Win within {0} turns", "<h2 style=\"color:#7c5cd6\">{0} 팀 승리!</h2><div class=\"sub\">한 판 더?</div><button class=\"btn p\" id=\"rAgain\">다시 하기</button><button class=\"btn w\" id=\"rHome\">처음으로</button>": "<h2 style=\"color:#7c5cd6\">{0} team wins!</h2><div class=\"sub\">One more round?</div><button class=\"btn p\" id=\"rAgain\">Play again</button><button class=\"btn w\" id=\"rHome\">Main menu</button>", "보스 격파!": "Boss defeated!", "승리!": "Victory!", "아쉽다!": "So close!", "성공": "Done", "실패": "Failed", " (무지개 보너스)": " (Rainbow bonus)", "<div class=\"achNew\">★ 업적 달성! {0} · 코인 +{1}</div>": "<div class=\"achNew\">★ Achievement unlocked! {0} · Coins +{1}</div>", "<button class=\"btn y\" id=\"rAd\"><span class=\"adtag\">광고</span>보고 보상 2배 (+{0})</button>": "<button class=\"btn y\" id=\"rAd\"><span class=\"adtag\">AD</span>Watch for 2x reward (+{0})</button>", "<button class=\"btn y\" id=\"rAd\"><span class=\"adtag\">광고</span>보고 이어하기 (체력 50, 1회)</button>": "<button class=\"btn y\" id=\"rAd\"><span class=\"adtag\">AD</span>Watch to continue (50 HP, once)</button>", " (보스)": " (Boss)", "<button class=\"btn p\" id=\"rNext\">다음: 스테이지 {0}{1}</button>": "<button class=\"btn p\" id=\"rNext\">Next: Stage {0}{1}</button>", "<h2 style=\"color:{0}\">{1}</h2>\n  <div class=\"stars\">{2}</div>\n  <div class=\"ms\"><div><b>★</b>승리하기 <span class=\"{3}\">{4}</span></div>{5}</div>\n  <div class=\"sub\">코인 +{6}{7}</div>{8}\n  {9}\n  {10}\n  <div class=\"row2\"><button class=\"btn w\" id=\"rAgain\">다시 하기</button><button class=\"btn w\" id=\"rHome\">스테이지 목록</button></div>": "<h2 style=\"color:{0}\">{1}</h2>\n  <div class=\"stars\">{2}</div>\n  <div class=\"ms\"><div><b>★</b>Win <span class=\"{3}\">{4}</span></div>{5}</div>\n  <div class=\"sub\">Coins +{6}{7}</div>{8}\n  {9}\n  {10}\n  <div class=\"row2\"><button class=\"btn w\" id=\"rAgain\">Retry</button><button class=\"btn w\" id=\"rHome\">Stage list</button></div>", "다시 한 번!": "One more time!", "{0} · {1} · 크리 {2}%": "{0} · {1} · Crit {2}%", "<b class=\"ad\">광고</b>": "<b class=\"ad\">AD</b>", "<img src=\"{0}\" alt=\"\">{1}로 플레이 · 바꾸기": "<img src=\"{0}\" alt=\"\">{1} · Switch", " (잠김)": " (Locked)", "<button class=\"tab {0} {1}\" data-i=\"{2}\">{3}장 {4}{5}</button>": "<button class=\"tab {0} {1}\" data-i=\"{2}\">Ch.{3} {4}{5}</button>", "<div class=\"bgname\">{0}장 · {1}<small>{2}<br>별 {3} / 15 · 맵: {4}</small></div>\n  <svg class=\"path\" viewBox=\"0 0 100 40\" preserveAspectRatio=\"none\"><path d=\"M8 24 Q20 8 30 22 T52 22 T74 22 T94 22\" fill=\"none\" stroke=\"rgba(255,255,255,.7)\" stroke-width=\".8\" stroke-dasharray=\"1.5 1.5\"/></svg>": "<div class=\"bgname\">Chapter {0} · {1}<small>{2}<br>Stars {3} / 15 · Maps: {4}</small></div>\n  <svg class=\"path\" viewBox=\"0 0 100 40\" preserveAspectRatio=\"none\"><path d=\"M8 24 Q20 8 30 22 T52 22 T74 22 T94 22\" fill=\"none\" stroke=\"rgba(255,255,255,.7)\" stroke-width=\".8\" stroke-dasharray=\"1.5 1.5\"/></svg>", "잠김": "Locked", "<button class=\"node boss {0} {1}\" data-g=\"{2}\"><img src=\"{3}\" alt=\"\"><span class=\"n\">보스 {4}</span><span class=\"st\">{5}</span></button>": "<button class=\"node boss {0} {1}\" data-g=\"{2}\"><img src=\"{3}\" alt=\"\"><span class=\"n\">Boss {4}</span><span class=\"st\">{5}</span></button>", "맵은 장마다 컨셉대로, 시간과 날씨는 랜덤으로 바뀌어요 · 별 3개를 모두 모아보세요": "Each chapter has its own maps; time and weather are random · Collect all 3 stars!", "앞 스테이지를 먼저 깨주세요!": "Clear the previous stage first!", "튼튼한 몸": "Sturdy Body", "최대 체력 +10 · 지금 {0}": "Max HP +10 · Now {0}", "단단한 털실": "Tough Yarn", "털실 그물 데미지 +10% · 지금 +{0}%": "Yarn Net damage +10% · Now +{0}%", "반짝 별사탕": "Sparkly Star Candy", "별사탕 데미지 +10% · 지금 +{0}%": "Star Candy damage +10% · Now +{0}%", "꽉 찬 달 폭탄": "Full Moon Bomb", "달 폭탄 데미지 +10% · 지금 +{0}%": "Moon Bomb damage +10% · Now +{0}%", "더 큰 폭탄": "Bigger Bomb", "폭탄 데미지 +10% · 지금 +{0}%": "Bomb damage +10% · Now +{0}%", "미사일 창고": "Missile Storage", "꽁치 미사일 1개를 들고 시작해요 (완료)": "Start with 1 Saury Missile (owned)", "꽁치 미사일 1개를 들고 시작해요 (광고 없이)": "Start with 1 Saury Missile (no ad needed)", "첫 승리": "First Win", "스테이지에서 처음 이기기": "Win a stage for the first time", "꾸준한 승리": "Steady Winner", "스테이지 10번 이기기": "Win 10 stages", "승리의 달인": "Victory Master", "스테이지 50번 이기기": "Win 50 stages", "첫 보스 격파": "First Boss Down", "보스 1마리 이기기": "Defeat 1 boss", "꿈나라 영웅": "Dreamland Hero", "보스 5마리 모두 이기기": "Defeat all 5 bosses", "크리티컬!": "Critical!", "크리티컬 10번 터뜨리기": "Land 10 critical hits", "크리티컬 장인": "Critical Pro", "크리티컬 50번 터뜨리기": "Land 50 critical hits", "힘이 세졌어": "Getting Stronger", "모두 합쳐 데미지 1,000": "Deal 1,000 total damage", "파괴왕": "Destroyer", "모두 합쳐 데미지 10,000": "Deal 10,000 total damage", "털실 장인": "Yarn Master", "털실 그물로 5번 묶기": "Wrap up rivals 5 times with the Yarn Net", "쾅!": "BOOM!", "폭탄으로 마지막 한 방": "Land the final blow with a Bomb", "털끝 하나 안 다침": "Not a Scratch", "체력이 꽉 찬 채로 이기기": "Win with full HP", "별 수집가": "Star Collector", "한 장에서 별 15개 모두 모으기": "Collect all 15 stars in one chapter", "개근상": "Perfect Attendance", "7일 연속 출석하기": "Log in 7 days in a row", "<h2 style=\"color:#7c5cd6\">업적</h2><div class=\"sub\">{0} / {1} 달성 · 달성하면 코인이 바로 들어와요</div><div class=\"alist\">": "<h2 style=\"color:#7c5cd6\">Achievements</h2><div class=\"sub\">{0} / {1} unlocked · Coins are paid out right away</div><div class=\"alist\">", "완료": "Done", "</div><button class=\"btn w\" id=\"achBack\">돌아가기</button>": "</div><button class=\"btn w\" id=\"achBack\">Back</button>", "<div class=\"day {0} {1}\">{2}일<b>{3}</b></div>": "<div class=\"day {0} {1}\">Day {2}<b>{3}</b></div>", "<div class=\"achNew\">★ 업적 달성! {0} +{1}</div>": "<div class=\"achNew\">★ Achievement unlocked! {0} +{1}</div>", "<h2 style=\"color:#ff6f9a\">출석 보상 {0}일째!</h2><div class=\"sub\">매일 들어오면 보상이 커져요 · 하루 빠지면 1일부터 다시</div>\n  <div class=\"days\">{1}</div>\n  <div class=\"sub\" style=\"color:#5a3d00\">코인 +{2}</div>{3}<button class=\"btn y\" id=\"dOk\">받기</button>": "<h2 style=\"color:#ff6f9a\">Daily Reward · Day {0}!</h2><div class=\"sub\">Come back every day for bigger rewards · Miss a day and it resets to Day 1</div>\n  <div class=\"days\">{1}</div>\n  <div class=\"sub\" style=\"color:#5a3d00\">Coins +{2}</div>{3}<button class=\"btn y\" id=\"dOk\">Claim</button>", "<h2 style=\"color:#7c5cd6\">상점</h2><div class=\"sub\">모은 코인으로 강해지기 · 보유 <span class=\"coin\"></span> {0}</div>": "<h2 style=\"color:#7c5cd6\">Shop</h2><div class=\"sub\">Power up with your coins · You have <span class=\"coin\"></span> {0}</div>", "<button class=\"buy\" disabled>최대</button>": "<button class=\"buy\" disabled>MAX</button>", "<h2 style=\"color:#ff6f9a;font-size:1.5em;margin-top:.6em\">꾸미기</h2><div class=\"sub\">머리에 쓰는 장식 · 하나를 골라 쓸 수 있어요</div>": "<h2 style=\"color:#ff6f9a;font-size:1.5em;margin-top:.6em\">Dress Up</h2><div class=\"sub\">Headwear · Pick one to wear</div>", "쓰고 있어요": "Wearing", "가지고 있어요": "Owned", "코인으로 사기": "Buy with coins", "벗기": "Take off", "쓰기": "Wear", "강화는 스테이지 모드에만 적용돼요 · 친구 대결은 공평하게 기본 상태로 해요": "Upgrades apply to Stage mode only · Friend battles are always fair, with no upgrades", "<div class=\"note\">{0}</div><button class=\"btn w\" id=\"shopBack\">돌아가기</button>": "<div class=\"note\">{0}</div><button class=\"btn w\" id=\"shopBack\">Back</button>", "{0} 쓰기!": "Wearing {0}!", "{0} 벗었어요": "Took off {0}", "{0} {1}단계 완료!": "{0} upgraded to Lv.{1}!", " 대 ": " vs ", "양이2": "Yangi 2", "냥이2": "Nyangi 2", "양냥꽁냥 던지기 대결": "Yangnyang Toss Battle", "Ⅱ 멈춤": "Ⅱ Pause", "스테이지 모드": "Stage Mode", "친구랑 한 폰 대결": "Friend Battle", "업적": "Awards", "· 상점": "· Shop", "폰 하나를 번갈아 잡고 던져요 · 맵과 날씨는 랜덤": "Pass one phone back and forth · Random map and weather", "대결 시작!": "Start!", "돌아가기": "Back", "잠깐 멈춤": "Paused", "계속하기": "Resume", "처음부터 다시": "Restart", "그만하기": "Quit", "광고 자리 (출시 버전에서는 보상형 광고가 나와요)": "Ad placeholder (the release version will show a rewarded ad)", "폰을 가로로 돌려주세요": "Please rotate your phone sideways", "이동 조이스틱": "Move joystick", "일시정지": "Pause"};
+function tr(s){return LANG==='ko'?s:(EN[s]!==undefined?EN[s]:s);}
+{const lb=document.getElementById('langBtn');lb.textContent=LANG==='ko'?'EN':'한국어';lb.onclick=()=>{try{localStorage.setItem('yn_lang',JSON.stringify(LANG==='ko'?'en':'ko'));}catch(e){}location.reload();};}
+function trf(s,a){return tr(s).replace(/\{(\d+)\}/g,(m,i)=>a[i]);}
+(function(){document.documentElement.lang=LANG;if(LANG==='ko')return;document.title=tr(document.title);
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.nodeValue.trim();if(t&&EN[t]!==undefined)n.nodeValue=n.nodeValue.replace(t,EN[t]);}
+ document.querySelectorAll('[aria-label],[title]').forEach(e=>{for(const at of ['aria-label','title']){const v=e.getAttribute(at);if(v&&EN[v]!==undefined)e.setAttribute(at,EN[v]);}});})();
+
 {
 /* =====================================================================
    1. 그림 (나중에 실제 양냥꽁냥 PNG로 교체: CUSTOM_SPRITES에 data URL 넣기)
@@ -294,17 +305,17 @@ const FACE={lamb:{vb:[120,150],eyes:[[49,59],[71,59]],mouth:[60,76],pawLine:'#e0
  cloudboss:{vb:[160,120],eyes:[[62,64],[98,64]],mouth:[80,84]},snowman:{vb:[120,170],eyes:[[52,54],[68,54]],mouth:[60,68]},moonrabbit:{vb:[120,160],eyes:[[49,78],[71,78]],mouth:[60,90]}};
 // 말풍선 대사: 양은 메에~ 음매~, 고양이는 야옹~ 냥냥~, 보스는 자기 소리
 const SPEAK={
- lamb:{taunt:['메에~ 메롱!','음매~ 어디 던지는 거야?','메에헤헤~ 안 맞았지롱','음매애~ 바람 탓 금지!','메에~ 나 여기 있지롱'],
-  near:['메에~ 휴 아깝지롱!','음매? 간지러워~','메에~ 살짝 빗나갔네'],
-  win:['메에에~ 이겼다!','음매~ 또 해볼래? 메롱','메에헤헤~ 실력 차이지롱'],
-  cry:['메에에엥~ 으앙','음매애… 흑흑','메엥… 다시 해!'],ouch:['메엣! 아야!','음매앗!','메에?!'],ko:['메에엥…','음매애…']},
- cat:{taunt:['냐하하~ 메롱!','야옹~ 어디 던지냥?','냥냥~ 하나도 안 맞았다냥','미야옹~ 바람 탓 하지 마냥','골골~ 나 여기 있다냥'],
-  near:['냐앙~ 아깝다냥!','골골~ 간지럽다냥','냥? 살짝 빗나갔다냥'],
-  win:['야옹~ 이겼다냥!','냥냥~ 또 해볼래? 메롱','미야옹~ 실력 차이다냥'],
-  cry:['냐아앙~ 으앙','미야아… 흑흑','냐앙… 억울하다냥'],ouch:['냥?! 아야!','캬악!','냐앗!'],ko:['냐아앙…','미야아…']},
- cloud:{taunt:['우르릉~ 메롱!','쿠르릉 하하하~','우르르~ 안 닿지롱'],win:['우르르쾅~ 내가 이겼다!'],cry:['주룩주룩… 으앙'],ouch:['우릉?!'],ko:['쏴아아…']},
- rabbit:{taunt:['깡총깡총~ 메롱!','쿵덕쿵덕~ 떡 맛 볼래?','깡총~ 여기까지 못 오지롱'],win:['깡총~ 달나라 최고!'],cry:['깡… 흑흑 떡 먹고 싶어'],ouch:['깡?!'],ko:['깡총…']},
- snow:{taunt:['후후후~ 차갑지롱?','뽀드득~ 메롱!'],win:['뽀드득~ 이겼다!'],cry:['녹는다… 으앙'],ouch:['뽀직!'],ko:['스르륵…']}};
+ lamb:{taunt:[tr('메에~ 메롱!'),tr('음매~ 어디 던지는 거야?'),tr('메에헤헤~ 안 맞았지롱'),tr('음매애~ 바람 탓 금지!'),tr('메에~ 나 여기 있지롱')],
+  near:[tr('메에~ 휴 아깝지롱!'),tr('음매? 간지러워~'),tr('메에~ 살짝 빗나갔네')],
+  win:[tr('메에에~ 이겼다!'),tr('음매~ 또 해볼래? 메롱'),tr('메에헤헤~ 실력 차이지롱')],
+  cry:[tr('메에에엥~ 으앙'),tr('음매애… 흑흑'),tr('메엥… 다시 해!')],ouch:[tr('메엣! 아야!'),tr('음매앗!'),tr('메에?!')],ko:[tr('메에엥…'),tr('음매애…')]},
+ cat:{taunt:[tr('냐하하~ 메롱!'),tr('야옹~ 어디 던지냥?'),tr('냥냥~ 하나도 안 맞았다냥'),tr('미야옹~ 바람 탓 하지 마냥'),tr('골골~ 나 여기 있다냥')],
+  near:[tr('냐앙~ 아깝다냥!'),tr('골골~ 간지럽다냥'),tr('냥? 살짝 빗나갔다냥')],
+  win:[tr('야옹~ 이겼다냥!'),tr('냥냥~ 또 해볼래? 메롱'),tr('미야옹~ 실력 차이다냥')],
+  cry:[tr('냐아앙~ 으앙'),tr('미야아… 흑흑'),tr('냐앙… 억울하다냥')],ouch:[tr('냥?! 아야!'),tr('캬악!'),tr('냐앗!')],ko:[tr('냐아앙…'),tr('미야아…')]},
+ cloud:{taunt:[tr('우르릉~ 메롱!'),tr('쿠르릉 하하하~'),tr('우르르~ 안 닿지롱')],win:[tr('우르르쾅~ 내가 이겼다!')],cry:[tr('주룩주룩… 으앙')],ouch:[tr('우릉?!')],ko:[tr('쏴아아…')]},
+ rabbit:{taunt:[tr('깡총깡총~ 메롱!'),tr('쿵덕쿵덕~ 떡 맛 볼래?'),tr('깡총~ 여기까지 못 오지롱')],win:[tr('깡총~ 달나라 최고!')],cry:[tr('깡… 흑흑 떡 먹고 싶어')],ouch:[tr('깡?!')],ko:[tr('깡총…')]},
+ snow:{taunt:[tr('후후후~ 차갑지롱?'),tr('뽀드득~ 메롱!')],win:[tr('뽀드득~ 이겼다!')],cry:[tr('녹는다… 으앙')],ouch:[tr('뽀직!')],ko:[tr('스르륵…')]}};
 function line(u,kind){const k=u.sprite.startsWith('lamb')?'lamb':u.sprite.startsWith('cat')?'cat':u.sprite==='cloudboss'?'cloud':u.sprite==='moonrabbit'?'rabbit':'snow';const L=SPEAK[k];voice(u,kind);return pickA(L[kind]||L.taunt);}
 function say(u,s,d){u.bubble={s,t:0,d:d||1.6};}
 const IMG={},URL_={};
@@ -319,63 +330,63 @@ function tinted(k,col){const key=k+col;if(tintCache[key])return tintCache[key];c
 const W=1800,H=600,G=520,WIND_K=13,MAXV=920,WK=W/1200,VIEW_H=780;// 맵 가로 1800 (예전 1200의 1.5배), 화면에는 세로 780만큼 보여서 캐릭터가 작아 보여요
 const ITEMS={
 // crit: 크리티컬 확률(정통으로 맞았을 때, 스치면 절반), cm: 크리티컬 배율
- ball:{name:'양털',r:40,d:20,wind:1,count:Infinity,img:'wool',size:28,crit:.1,cm:1.5,info:'기본 무기 · 무한 · 데미지는 제일 약해요'},
- yarn:{name:'털실 그물',r:44,d:28,wind:1,count:1,img:'yarn',size:30,tangle:true,crit:.15,cm:1.6,info:'맞은 상대는 꽁꽁 묶여서 공격 차례를 한 번 쉬어요'},
- shoe:{name:'별사탕',r:28,d:15,wind:1,count:1,img:'shoe',size:34,multi:5,crit:.15,cm:1.8,info:'별사탕 5개가 부채꼴로 한꺼번에 날아가요'},
- cushion:{name:'달 폭탄',r:50,d:36,wind:.6,count:1,img:'cushion',size:32,bounce:2,bounceBoom:16,crit:.2,cm:1.7,info:'통통 2번 튀고 그때마다 터진 뒤 크게 쾅!'},
- bomb:{name:'폭탄',r:86,d:60,wind:1,count:1,img:'bomb',size:30,boom:true,crit:.12,cm:1.5,info:'땅을 크게 파내는 대폭발'},
- fish:{name:'꽁치 미사일',r:48,d:50,wind:.8,count:0,img:'fish',size:40,ad:true,home:true,crit:.25,cm:1.8,info:'상대를 쫓아가서 맞혀요 (광고 보상)'},
+ ball:{name:tr('양털'),r:40,d:20,wind:1,count:Infinity,img:'wool',size:28,crit:.1,cm:1.5,info:tr('기본 무기 · 무한 · 데미지는 제일 약해요')},
+ yarn:{name:tr('털실 그물'),r:44,d:28,wind:1,count:1,img:'yarn',size:30,tangle:true,crit:.15,cm:1.6,info:tr('맞은 상대는 꽁꽁 묶여서 공격 차례를 한 번 쉬어요')},
+ shoe:{name:tr('별사탕'),r:28,d:15,wind:1,count:1,img:'shoe',size:34,multi:5,crit:.15,cm:1.8,info:tr('별사탕 5개가 부채꼴로 한꺼번에 날아가요')},
+ cushion:{name:tr('달 폭탄'),r:50,d:36,wind:.6,count:1,img:'cushion',size:32,bounce:2,bounceBoom:16,crit:.2,cm:1.7,info:tr('통통 2번 튀고 그때마다 터진 뒤 크게 쾅!')},
+ bomb:{name:tr('폭탄'),r:86,d:60,wind:1,count:1,img:'bomb',size:30,boom:true,crit:.12,cm:1.5,info:tr('땅을 크게 파내는 대폭발')},
+ fish:{name:tr('꽁치 미사일'),r:48,d:50,wind:.8,count:0,img:'fish',size:40,ad:true,home:true,crit:.25,cm:1.8,info:tr('상대를 쫓아가서 맞혀요 (광고 보상)')},
  starp:{r:28,d:15,wind:1,img:'star',size:22,crit:.15,cm:1.8},
  mini:{r:30,d:18,wind:1,img:'star',size:22,crit:.1,cm:1.5},
  snowball:{r:40,d:20,wind:.8,img:'snowball',size:40},
- mochi:{name:'떡',r:40,d:22,wind:.6,img:'mochi',size:32,bounce:1}
+ mochi:{name:tr('떡'),r:40,d:22,wind:.6,img:'mochi',size:32,bounce:1}
 };
 const ITEM_ORDER=['ball','yarn','shoe','cushion','bomb','fish'];
 const g2=(x,c,w)=>Math.exp(-(((x-c)/w)**2));
 const MAPS={
- meadow:{name:'꽃동산',top:'#9fdc7f',top2:'#c9f2ac',d1:'#d8b48a',d2:'#a87a52',bg:['#cdbdf0','#b6d9f3'],deco:'flower',gen:(x,p)=>430-95*g2(x,600,170)-24*Math.sin(x/90+p[0])-14*Math.sin(x/37+p[1])},
- blossom:{name:'벚꽃길',top:'#a6e08c',top2:'#d6f5c2',d1:'#d9b99b',d2:'#a8825f',bg:['#ffd3e6','#f5e1ff'],deco:'sakura',gen:(x,p)=>440-70*g2(x,520,140)-60*g2(x,760,110)-18*Math.sin(x/70+p[0])},
- snow:{name:'눈 언덕',top:'#ffffff',top2:'#e9f4ff',d1:'#b9c8e6',d2:'#7d8fb8',bg:['#d9e4f7','#c2d3ee'],deco:'pine',gen:(x,p)=>425-115*g2(x,600,120)-28*Math.sin(x/120+p[0])-9*Math.sin(x/29+p[1])},
- beach:{name:'모래섬',top:'#ffe3a3',top2:'#fff2cc',d1:'#f0cf8e',d2:'#c99b5a',bg:['#ffd7c2','#bfe6f5'],deco:'palm',water:505,gen:(x,p)=>540-95*g2(x,160,150)-95*g2(x,1040,150)-130*g2(x,600,120)-10*Math.sin(x/50+p[0])},
- roof:{name:'지붕 위 결투',top:'#e26d5c',top2:'#f29a8c',d1:'#c9a38c',d2:'#8f6a5a',bg:['#c7b8e8','#a9c6ec'],deco:'chimney',blocks:'window'},
- cookie:{name:'과자 성',top:'#ff9ecb',top2:'#ffd6ea',d1:'#e7b77a',d2:'#b98348',bg:['#ffe0c2','#ffd3ec'],deco:'cane',blocks:'chip'},
- candy:{name:'사탕 협곡',top:'#ff9ecb',top2:'#ffd0e6',d1:'#d7b4f0',d2:'#9b78c9',bg:['#ffd3ec','#d9c8ff'],deco:'candy',gen:(x,p)=>405-60*g2(x,410,80)-60*g2(x,790,80)+105*g2(x,600,95)-12*Math.sin(x/45+p[0])},
- autumn:{name:'단풍 숲',top:'#e9a23b',top2:'#ffd08a',d1:'#b98a5e',d2:'#7d5a3c',bg:['#ffd2a8','#f2c3c3'],deco:'maple',gen:(x,p)=>430-80*g2(x,430,120)-110*g2(x,720,120)-14*Math.sin(x/55+p[0])},
- forest:{name:'달빛 숲',top:'#6fbf73',top2:'#9fdc9f',d1:'#8b6f5a',d2:'#5a4636',bg:['#3f4a7a','#2e3966'],deco:'tree',gen:(x,p)=>440-110*g2(x,480,130)-75*g2(x,770,100)-16*Math.sin(x/50+p[0])},
- moon:{name:'달 표면',top:'#d9d4ee',top2:'#f4f1ff',d1:'#b8b0d8',d2:'#6f6699',bg:['#4a3f86','#352b6b'],deco:'rock',space:true,grav:.55,gen:(x,p)=>445-70*g2(x,600,210)-22*Math.sin(x/110+p[0])-8*Math.sin(x/31+p[1])+30*g2(x,400+50*Math.sin(p[2]),38)+26*g2(x,800,42)},
- candyplanet:{name:'별사탕 행성',top:'#ffb3e6',top2:'#ffe0f5',d1:'#c9a9f0',d2:'#8a6cc9',bg:['#4a3f86','#352b6b'],deco:'starcandy',space:true,grav:.65,void:true},
- cloud:{name:'구름 섬',top:'#a6e08c',top2:'#d6f5c2',d1:'#e6dcc8',d2:'#c9b79a',bg:['#ffffff','#e3f1ff'],deco:'puff',void:true}
+ meadow:{name:tr('꽃동산'),top:'#9fdc7f',top2:'#c9f2ac',d1:'#d8b48a',d2:'#a87a52',bg:['#cdbdf0','#b6d9f3'],deco:'flower',gen:(x,p)=>430-95*g2(x,600,170)-24*Math.sin(x/90+p[0])-14*Math.sin(x/37+p[1])},
+ blossom:{name:tr('벚꽃길'),top:'#a6e08c',top2:'#d6f5c2',d1:'#d9b99b',d2:'#a8825f',bg:['#ffd3e6','#f5e1ff'],deco:'sakura',gen:(x,p)=>440-70*g2(x,520,140)-60*g2(x,760,110)-18*Math.sin(x/70+p[0])},
+ snow:{name:tr('눈 언덕'),top:'#ffffff',top2:'#e9f4ff',d1:'#b9c8e6',d2:'#7d8fb8',bg:['#d9e4f7','#c2d3ee'],deco:'pine',gen:(x,p)=>425-115*g2(x,600,120)-28*Math.sin(x/120+p[0])-9*Math.sin(x/29+p[1])},
+ beach:{name:tr('모래섬'),top:'#ffe3a3',top2:'#fff2cc',d1:'#f0cf8e',d2:'#c99b5a',bg:['#ffd7c2','#bfe6f5'],deco:'palm',water:505,gen:(x,p)=>540-95*g2(x,160,150)-95*g2(x,1040,150)-130*g2(x,600,120)-10*Math.sin(x/50+p[0])},
+ roof:{name:tr('지붕 위 결투'),top:'#e26d5c',top2:'#f29a8c',d1:'#c9a38c',d2:'#8f6a5a',bg:['#c7b8e8','#a9c6ec'],deco:'chimney',blocks:'window'},
+ cookie:{name:tr('과자 성'),top:'#ff9ecb',top2:'#ffd6ea',d1:'#e7b77a',d2:'#b98348',bg:['#ffe0c2','#ffd3ec'],deco:'cane',blocks:'chip'},
+ candy:{name:tr('사탕 협곡'),top:'#ff9ecb',top2:'#ffd0e6',d1:'#d7b4f0',d2:'#9b78c9',bg:['#ffd3ec','#d9c8ff'],deco:'candy',gen:(x,p)=>405-60*g2(x,410,80)-60*g2(x,790,80)+105*g2(x,600,95)-12*Math.sin(x/45+p[0])},
+ autumn:{name:tr('단풍 숲'),top:'#e9a23b',top2:'#ffd08a',d1:'#b98a5e',d2:'#7d5a3c',bg:['#ffd2a8','#f2c3c3'],deco:'maple',gen:(x,p)=>430-80*g2(x,430,120)-110*g2(x,720,120)-14*Math.sin(x/55+p[0])},
+ forest:{name:tr('달빛 숲'),top:'#6fbf73',top2:'#9fdc9f',d1:'#8b6f5a',d2:'#5a4636',bg:['#3f4a7a','#2e3966'],deco:'tree',gen:(x,p)=>440-110*g2(x,480,130)-75*g2(x,770,100)-16*Math.sin(x/50+p[0])},
+ moon:{name:tr('달 표면'),top:'#d9d4ee',top2:'#f4f1ff',d1:'#b8b0d8',d2:'#6f6699',bg:['#4a3f86','#352b6b'],deco:'rock',space:true,grav:.55,gen:(x,p)=>445-70*g2(x,600,210)-22*Math.sin(x/110+p[0])-8*Math.sin(x/31+p[1])+30*g2(x,400+50*Math.sin(p[2]),38)+26*g2(x,800,42)},
+ candyplanet:{name:tr('별사탕 행성'),top:'#ffb3e6',top2:'#ffe0f5',d1:'#c9a9f0',d2:'#8a6cc9',bg:['#4a3f86','#352b6b'],deco:'starcandy',space:true,grav:.65,void:true},
+ cloud:{name:tr('구름 섬'),top:'#a6e08c',top2:'#d6f5c2',d1:'#e6dcc8',d2:'#c9b79a',bg:['#ffffff','#e3f1ff'],deco:'puff',void:true}
 };
-const TIMES={day:{name:'낮',sky:['#8fd0ff','#cfe9ff','#ffe3ee']},sunset:{name:'노을',sky:['#6b5bd6','#ff9a8b','#ffd29b']},night:{name:'밤',sky:['#0d1238','#27306b','#4b3f7a']},space:{name:'우주',sky:['#0b0a2a','#22195a','#4a2d7c']}};
+const TIMES={day:{name:tr('낮'),sky:['#8fd0ff','#cfe9ff','#ffe3ee']},sunset:{name:tr('노을'),sky:['#6b5bd6','#ff9a8b','#ffd29b']},night:{name:tr('밤'),sky:['#0d1238','#27306b','#4b3f7a']},space:{name:tr('우주'),sky:['#0b0a2a','#22195a','#4a2d7c']}};
 const WEATHERS={
- clear:{name:'맑음',wind:4},blossom:{name:'꽃잎바람',wind:3},rainbow:{name:'무지개',wind:3,bonus:1.5},
- rain:{name:'비',wind:6},storm:{name:'폭풍·번개',wind:9},snow:{name:'눈',wind:5},
- fog:{name:'안개',wind:4},gust:{name:'돌풍',wind:6},gale:{name:'강풍',wind:12},
- meteor:{name:'별똥별',wind:3},solarwind:{name:'우주 바람',wind:5}};
+ clear:{name:tr('맑음'),wind:4},blossom:{name:tr('꽃잎바람'),wind:3},rainbow:{name:tr('무지개'),wind:3,bonus:1.5},
+ rain:{name:tr('비'),wind:6},storm:{name:tr('폭풍·번개'),wind:9},snow:{name:tr('눈'),wind:5},
+ fog:{name:tr('안개'),wind:4},gust:{name:tr('돌풍'),wind:6},gale:{name:tr('강풍'),wind:12},
+ meteor:{name:tr('별똥별'),wind:3},solarwind:{name:tr('우주 바람'),wind:5}};
 const BOSSES={
- king:{name:'골목대장',hp:170,scale:1.55,attack:'triple',desc:'공 3개를 한꺼번에 던져요'},
- cloud:{name:'먹구름 대왕',hp:150,sprite:'cloudboss',fly:true,attack:'thunder',desc:'하늘에 떠서 번개를 내려요'},
- shadow:{name:'그림자 대장',hp:160,scale:1.35,dark:true,attack:'blink',desc:'맞으면 순간이동해요'},
- snowman:{name:'눈사람 장군',hp:190,sprite:'snowman',shield:40,attack:'snow',desc:'보호막 + 거대 눈덩이'},
- rabbit:{name:'달토끼 대왕',hp:200,sprite:'moonrabbit',attack:'mochi',desc:'떡을 던지고, 하늘에서 떡방아를 내려요'}
+ king:{name:tr('골목대장'),hp:170,scale:1.55,attack:'triple',desc:tr('공 3개를 한꺼번에 던져요')},
+ cloud:{name:tr('먹구름 대왕'),hp:150,sprite:'cloudboss',fly:true,attack:'thunder',desc:tr('하늘에 떠서 번개를 내려요')},
+ shadow:{name:tr('그림자 대장'),hp:160,scale:1.35,dark:true,attack:'blink',desc:tr('맞으면 순간이동해요')},
+ snowman:{name:tr('눈사람 장군'),hp:190,sprite:'snowman',shield:40,attack:'snow',desc:tr('보호막 + 거대 눈덩이')},
+ rabbit:{name:tr('달토끼 대왕'),hp:200,sprite:'moonrabbit',attack:'mochi',desc:tr('떡을 던지고, 하늘에서 떡방아를 내려요')}
 };
 // 1~4장 = 봄·여름·가을·겨울. maps는 스테이지 1~5(5는 보스)에 순서대로 쓰여요.
 const CHAPTERS=[
- {name:'봄 소풍',story:'꽃 핀 동산으로 소풍 갔다가 시작된 첫 대결! 골목대장이 기다려요',color:['#ffb3cf','#ffd9a8'],maps:['meadow','blossom','meadow','blossom','blossom'],times:['day','day','sunset'],weathers:['clear','blossom','rainbow','rain','blossom'],boss:'king'},
- {name:'여름 바닷가',story:'모래섬과 구름 섬을 건너는 여름 휴가, 하늘에서 먹구름이 몰려와요',color:['#7fc8f0','#ffe3a3'],maps:['beach','beach','cloud','beach','cloud'],times:['day','day','sunset'],weathers:['clear','gust','rain','fog','rainbow'],boss:'cloud'},
- {name:'가을 달밤',story:'단풍 숲을 지나 달빛 아래 지붕 위까지, 그림자 대장이 숨어 있어요',color:['#e9a23b','#5b5fa8'],maps:['autumn','autumn','forest','roof','roof'],times:['sunset','night','night'],weathers:['clear','fog','gust','rain','storm'],boss:'shadow'},
- {name:'겨울 과자 왕국',story:'눈 내린 과자 성과 사탕 협곡, 눈사람 장군이 왕국을 지켜요',color:['#9cc7f0','#ffd3ec'],maps:['cookie','candy','snow','candy','snow'],times:['day','night','sunset'],weathers:['snow','snow','fog','clear','gust'],boss:'snowman'},
- {name:'꿈나라 우주',story:'꿈속에서 떠난 우주 여행! 중력이 약해서 던진 물건이 둥실둥실 멀리 날아가요',color:['#3b2f7a','#ff9ecb'],maps:['candyplanet','moon','moon','candyplanet','moon'],times:['space'],weathers:['clear','meteor','solarwind','meteor'],boss:'rabbit'}
+ {name:tr('봄 소풍'),story:tr('꽃 핀 동산으로 소풍 갔다가 시작된 첫 대결! 골목대장이 기다려요'),color:['#ffb3cf','#ffd9a8'],maps:['meadow','blossom','meadow','blossom','blossom'],times:['day','day','sunset'],weathers:['clear','blossom','rainbow','rain','blossom'],boss:'king'},
+ {name:tr('여름 바닷가'),story:tr('모래섬과 구름 섬을 건너는 여름 휴가, 하늘에서 먹구름이 몰려와요'),color:['#7fc8f0','#ffe3a3'],maps:['beach','beach','cloud','beach','cloud'],times:['day','day','sunset'],weathers:['clear','gust','rain','fog','rainbow'],boss:'cloud'},
+ {name:tr('가을 달밤'),story:tr('단풍 숲을 지나 달빛 아래 지붕 위까지, 그림자 대장이 숨어 있어요'),color:['#e9a23b','#5b5fa8'],maps:['autumn','autumn','forest','roof','roof'],times:['sunset','night','night'],weathers:['clear','fog','gust','rain','storm'],boss:'shadow'},
+ {name:tr('겨울 과자 왕국'),story:tr('눈 내린 과자 성과 사탕 협곡, 눈사람 장군이 왕국을 지켜요'),color:['#9cc7f0','#ffd3ec'],maps:['cookie','candy','snow','candy','snow'],times:['day','night','sunset'],weathers:['snow','snow','fog','clear','gust'],boss:'snowman'},
+ {name:tr('꿈나라 우주'),story:tr('꿈속에서 떠난 우주 여행! 중력이 약해서 던진 물건이 둥실둥실 멀리 날아가요'),color:['#3b2f7a','#ff9ecb'],maps:['candyplanet','moon','moon','candyplanet','moon'],times:['space'],weathers:['clear','meteor','solarwind','meteor'],boss:'rabbit'}
 ];
 // 스테이지 구성: 1~4 일반 / 5 보스. 챕터를 늘리면 자동으로 스테이지가 생겨요.
 const PATTERN=[{foes:1},{foes:1,tough:1},{foes:2},{foes:2,ally:1},{boss:1}];
 const MISSIONS={
- hp50:{t:'남은 체력 50 이상',ok:S=>lead().hp>=50},
- noSpecial:{t:'특수 무기 없이 승리',ok:S=>S.stats.special===0},
- hits3:{t:'3번 이상 명중',ok:S=>S.stats.hits>=3},
- shoeFin:{t:'별사탕으로 마무리',ok:S=>S.stats.finisher==='shoe'},
- bigHit:{t:'한 방에 30 이상',ok:S=>S.stats.maxHit>=30},
- noMove:{t:'이동 없이 승리',ok:S=>!S.stats.moved},
+ hp50:{t:tr('남은 체력 50 이상'),ok:S=>lead().hp>=50},
+ noSpecial:{t:tr('특수 무기 없이 승리'),ok:S=>S.stats.special===0},
+ hits3:{t:tr('3번 이상 명중'),ok:S=>S.stats.hits>=3},
+ shoeFin:{t:tr('별사탕으로 마무리'),ok:S=>S.stats.finisher==='shoe'},
+ bigHit:{t:tr('한 방에 30 이상'),ok:S=>S.stats.maxHit>=30},
+ noMove:{t:tr('이동 없이 승리'),ok:S=>!S.stats.moved},
  fast:{t:'',ok:S=>S.stats.turns<=S.stage.fastN}
 };
 const M2=['hp50','hits3','noMove','hp50','noSpecial'],M3=['fast','bigHit','shoeFin','fast','fast'];
@@ -401,7 +412,7 @@ const store={get(k,d){try{const v=localStorage.getItem('yn_'+k);return v===null?
    소리 (파일 없이 브라우저가 직접 만드는 효과음과 배경음악)
    ===================================================================== */
 let sndMode=store.get('snd',2);// 2=모두 켬, 1=효과음만, 0=모두 끔
-const SND_LABEL=['소리 끔','효과음만','소리 켬'];
+const SND_LABEL=[tr('소리 끔'),tr('효과음만'),tr('소리 켬')];
 let AC=null,sfxG,musG,noiseBuf=null;
 function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();const m=AC.createGain();m.connect(AC.destination);sfxG=AC.createGain();sfxG.connect(m);musG=AC.createGain();musG.connect(m);applySnd();}catch(e){AC=null;}}
 addEventListener('pointerdown',()=>{audioInit();if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});},true);
@@ -488,7 +499,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),
 const grav=()=>G*((S&&S.map&&S.map.grav)||1);
 const lead=()=>S.units.find(u=>u.lead)||S.units[0];
 let HAT_Y=.8,HAT_DX=0;
-const HATS=[{k:'ribbon',name:'분홍 리본',cost:200},{k:'flower',name:'데이지 꽃핀',cost:300},{k:'straw',name:'밀짚모자',cost:500},{k:'party',name:'고깔모자',cost:700},{k:'star',name:'별 머리띠',cost:1000},{k:'crown',name:'작은 왕관',cost:1500}];
+const HATS=[{k:'ribbon',name:tr('분홍 리본'),cost:200},{k:'flower',name:tr('데이지 꽃핀'),cost:300},{k:'straw',name:tr('밀짚모자'),cost:500},{k:'party',name:tr('고깔모자'),cost:700},{k:'star',name:tr('별 머리띠'),cost:1000},{k:'crown',name:tr('작은 왕관'),cost:1500}];
 let hat=store.get('hat',{own:[],on:''});
 /* 진동 (안드로이드 폰만, 소리를 모두 끄면 진동도 꺼져요) */
 function buzz(p){try{if(sndMode>0&&navigator.vibrate)navigator.vibrate(p);}catch(e){}}
@@ -499,7 +510,7 @@ const floorMax=()=>S.map.void?H+220:H-24;
    5. 유닛 (팀 구조: 1대1, 2대2, 3대3, 보스전 모두 같은 방식)
    ===================================================================== */
 // 주인공 이름은 양이·냥이 (aiden 확정). 같은 모습이면 같은 이름, 색이 다른 친구만 다른 이름
-const ENEMY_NAMES={cat:['냥이'],cat2:['회색냥'],lamb:['양이'],lamb2:['파랑양']};
+const ENEMY_NAMES={cat:[tr('냥이')],cat2:[tr('회색냥')],lamb:[tr('양이')],lamb2:[tr('파랑양')]};
 function makeUnit(o){const items=Object.fromEntries(ITEM_ORDER.map(k=>[k,ITEMS[k].count]));
  return Object.assign({x:0,y:0,vy:0,hp:100,maxHp:100,face:1,anim:'idle',animT:0,items,sel:'ball',fuel:100,scale:1,down:false,shield:0,maxShield:0,ai:{ae:3,pe:.05}},o);}
 function hand(u){if(u.sprite==='cloudboss')return [u.x,u.y-40];if(BODY['S_'+u.sprite])return [u.x+SPR_HOLD.rel[0]*u.face*u.scale,u.y+SPR_HOLD.rel[1]*u.scale];return [u.x-8*u.face*u.scale,u.y-66*u.scale];}
@@ -520,15 +531,15 @@ function buildStageUnits(st){
  const mine=myChar,foe=mine==='lamb'?'cat':'lamb',foe2=foe+'2',ally2=mine+'2';
  const d=stageD(st),help=helped(st),hm=help?DIFF.helpHp:1;
  const sk={ae:lerp(DIFF.aim,d)+(help?DIFF.helpAim:0),pe:lerp(DIFF.power,d),sp:lerp(DIFF.special,d)*(help?.5:1)};
- const u=[makeUnit({team:0,control:'human',lead:true,sprite:mine,name:mine==='lamb'?'양이':'냥이',label:'나',hat:hat.on||''})];
+ const u=[makeUnit({team:0,control:'human',lead:true,sprite:mine,name:mine==='lamb'?tr('양이'):tr('냥이'),label:tr('나'),hat:hat.on||''})];
  {const me=u[0];me.hp=me.maxHp=100+lvl('hp')*10;me.items.fish+=lvl('fish');/* 특수 무기는 모두 1개 고정, 상점 강화는 데미지(+10%씩) */}
- if(st.ally)u.push(makeUnit({team:0,control:'ai',sprite:ally2,name:mine==='lamb'?'파랑양':'회색냥',label:'동료',ai:{ae:2.5,pe:.04}}));
+ if(st.ally)u.push(makeUnit({team:0,control:'ai',sprite:ally2,name:mine==='lamb'?tr('파랑양'):tr('회색냥'),label:tr('동료'),ai:{ae:2.5,pe:.04}}));
  const baseHp=lerp(DIFF.foeHp,d)*hm;
  if(st.boss){const b=BOSSES[CHAPTERS[st.ci].boss];const dl=stageD(st),hp=Math.round(lerp(DIFF.bossHp,dl)*hm);
-  u.push(makeUnit({team:1,control:'ai',sprite:b.sprite||foe,name:b.name,label:'보스',boss:b,hp,maxHp:hp,scale:b.scale||1,fly:!!b.fly,shield:b.shield||0,maxShield:b.shield||0,ai:{ae:lerp(DIFF.aim,dl)+lerp(DIFF.bossAim,dl)+(help?DIFF.helpAim:0),pe:sk.pe,sp:sk.sp}}));
-  if(st.ci>=3)u.push(makeUnit({team:1,control:'ai',sprite:foe2,name:pickA(ENEMY_NAMES[foe2]),label:'부하',hp:Math.round(40*hm),maxHp:Math.round(40*hm),ai:{ae:sk.ae+2,pe:sk.pe,sp:sk.sp}}));}
+  u.push(makeUnit({team:1,control:'ai',sprite:b.sprite||foe,name:b.name,label:tr('보스'),boss:b,hp,maxHp:hp,scale:b.scale||1,fly:!!b.fly,shield:b.shield||0,maxShield:b.shield||0,ai:{ae:lerp(DIFF.aim,dl)+lerp(DIFF.bossAim,dl)+(help?DIFF.helpAim:0),pe:sk.pe,sp:sk.sp}}));
+  if(st.ci>=3)u.push(makeUnit({team:1,control:'ai',sprite:foe2,name:pickA(ENEMY_NAMES[foe2]),label:tr('부하'),hp:Math.round(40*hm),maxHp:Math.round(40*hm),ai:{ae:sk.ae+2,pe:sk.pe,sp:sk.sp}}));}
  else for(let i=0;i<st.foes;i++){const sp=i?foe2:foe,hp=st.foes>1?Math.round(baseHp*.75):Math.round(baseHp*(st.tough?1.2:1));
-  u.push(makeUnit({team:1,control:'ai',sprite:sp,name:pickA(ENEMY_NAMES[sp]),label:'상대',hp,maxHp:hp,ai:st.foes>1?{ae:sk.ae+1,pe:sk.pe,sp:sk.sp}:sk}));}
+  u.push(makeUnit({team:1,control:'ai',sprite:sp,name:pickA(ENEMY_NAMES[sp]),label:tr('상대'),hp,maxHp:hp,ai:st.foes>1?{ae:sk.ae+1,pe:sk.pe,sp:sk.sp}:sk}));}
  return u;}
 function placeUnits(){for(const t of [0,1]){const list=S.units.filter(u=>u.team===t);list.forEach((u,i)=>{u.x=t?W-SPX()-padX()-i*120:SPX()+padX()+i*120;u.face=t?-1:1;
   if(u.fly){u.x=W-220*WK;u.y=230;}else u.y=hgt[Math.round(u.x)];});}}
@@ -771,12 +782,12 @@ function drawHUD(VW){const W=VW,k=scale*hk,cs=getComputedStyle(stageEl),sl=parse
    const bx=t?x+12:x+42;ctx.fillStyle='#eee6f7';rr(bx,y+14,206,9,5);ctx.fill();ctx.fillStyle=u.down?'#c5bcd9':t?'#ff7a7a':'#7ed957';const ww=206*Math.max(0,u.hp)/u.maxHp;rr(t?bx+206-ww:bx,y+14,ww,9,5);ctx.fill();
    if(u.maxShield){ctx.fillStyle='#8fd0ff';rr(t?bx+206-206*u.shield/u.maxHp:bx,y+14,206*u.shield/u.maxHp,4,2);ctx.fill();}
    ctx.font='13px Jua, sans-serif';ctx.fillStyle=u.down?'#b5abcf':'#3b3355';ctx.textAlign=t?'right':'left';ctx.fillText(`${u.name}${u.label?' · '+u.label:''}  ${Math.max(0,Math.round(u.hp))}`,t?bx+206:bx,y+10);});}
- ctx.fillStyle='rgba(255,255,255,.92)';rr(W/2-70,12,140,50,18);ctx.fill();txt('바람',W/2,29,13,'#7a7394','',0);
+ ctx.fillStyle='rgba(255,255,255,.92)';rr(W/2-70,12,140,50,18);ctx.fill();txt(tr('바람'),W/2,29,13,'#7a7394','',0);
  const wv=S.wind,len=Math.min(48,Math.abs(wv)*5+6),dir=Math.sign(wv)||1,col=Math.abs(wv)>=8?'#ff5c7a':Math.abs(wv)>=4?'#f5a623':'#5aa9e6',ax=W/2-14;
  ctx.strokeStyle=col;ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ax-len/2*dir,46);ctx.lineTo(ax+len/2*dir,46);ctx.moveTo(ax+len/2*dir,46);ctx.lineTo(ax+len/2*dir-8*dir,40);ctx.moveTo(ax+len/2*dir,46);ctx.lineTo(ax+len/2*dir-8*dir,52);ctx.stroke();
  txt(String(Math.abs(wv)),W/2+44,53,20,col,'#fff',4);
  if(S.stageLabel)txt(S.stageLabel,W/2,80,14,'#fff','rgba(59,51,85,.7)',4);
- if((S.state==='aim'||S.state==='ai')&&S.cur){const u=S.cur;const lab=S.mode==='friend'?`${u.team+1}P 차례`:u.control==='human'?'내 차례':u.team===0?'동료 차례':u.boss?'보스 차례':'상대 차례';
+ if((S.state==='aim'||S.state==='ai')&&S.cur){const u=S.cur;const lab=S.mode==='friend'?trf(`{0}P 차례`,[u.team+1]):u.control==='human'?tr('내 차례'):u.team===0?tr('동료 차례'):u.boss?tr('보스 차례'):tr('상대 차례');
   const c=u.team===0?'#ff7aa2':'#3fb68b';ctx.fillStyle=c;rr(W/2-62,88,124,30,15);ctx.fill();txt(lab,W/2,110,18,'#fff',c,1);
   if(u.control==='human'){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(W/2+82,103,15,0,7);ctx.fill();ctx.strokeStyle=S.timer<6?'#ff5c7a':'#3b3355';ctx.lineWidth=3;ctx.beginPath();ctx.arc(W/2+82,103,15,-Math.PI/2,-Math.PI/2+Math.PI*2*S.timer/20);ctx.stroke();txt(String(Math.ceil(S.timer)),W/2+82,109,15,'#3b3355','',0);}}}
 
@@ -793,10 +804,10 @@ cvs.addEventListener('pointercancel',()=>{drag=null;});
 function shot(){if(!drag)return null;const dx=drag.sx-drag.x,dy=drag.sy-drag.y,len=Math.hypot(dx,dy);const power=Math.min(len/230,1);if(power<.08)return null;return {vx:dx/len*power*MAXV,vy:dy/len*power*MAXV,power,ang:Math.round(Math.atan2(-dy,Math.abs(dx))*180/Math.PI)};}
 function drawAim(){
  const u=S.cur,[hx,hy]=hand(u);
- if(!drag){if(S.firstHint){if(!S.tutOn)txt('화면을 뒤로 당겼다가 놓으세요!',W/2,H-120,22,'#fff','#3b3355',5);const a=(time*1.2)%1;ctx.globalAlpha=1-a;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(u.x+120*u.face-a*90*u.face,u.y-60+a*40,10,0,7);ctx.fill();ctx.globalAlpha=1;}return;}
+ if(!drag){if(S.firstHint){if(!S.tutOn)txt(tr('화면을 뒤로 당겼다가 놓으세요!'),W/2,H-120,22,'#fff','#3b3355',5);const a=(time*1.2)%1;ctx.globalAlpha=1-a;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(u.x+120*u.face-a*90*u.face,u.y-60+a*40,10,0,7);ctx.fill();ctx.globalAlpha=1;}return;}
  const sh=shot();
  const [,uh]=SIZE[u.sprite],py=clamp(u.y-uh*u.scale-96*hk,EY0+150,H-60),px=clamp(u.x,EX0+160*hk,EX1-160*hk);
- if(!sh){txt('더 당겨 주세요 · 여기서 놓으면 취소',px,py,18*hk,'#fff','#3b3355',4);return;}
+ if(!sh){txt(tr('더 당겨 주세요 · 여기서 놓으면 취소'),px,py,18*hk,'#fff','#3b3355',4);return;}
  if(sh.vx)u.face=Math.sign(sh.vx);
  // 조준 포물선: 어떤 배경에서도 잘 보이게 진한 테두리 + 흰 점 + 옅은 연결선, 끝은 화살표
  {let x=hx,y=hy,vx=sh.vx,vy=sh.vy;const N=S.dots||9,pts=[[x,y]];for(let i=1;i<=N;i++){for(let k=0;k<5;k++){vy+=grav()/60;x+=vx/60;y+=vy/60;}pts.push([x,y,vx,vy]);}
@@ -808,18 +819,18 @@ function drawAim(){
    ctx.fillStyle=hot?'#ffe27a':'#fff';ctx.beginPath();ctx.arc(px2,py2,r*(hot?1.25:1),0,7);ctx.fill();}
   const L=pts[pts.length-1],an=Math.atan2(L[3],L[2]);ctx.globalAlpha=.75;ctx.translate(L[0],L[1]);ctx.rotate(an);ctx.translate(12*z,0);
   ctx.fillStyle='#fff';ctx.strokeStyle='rgba(59,51,85,.8)';ctx.lineWidth=2.5*z;ctx.beginPath();ctx.moveTo(9*z,0);ctx.lineTo(-6*z,-7*z);ctx.lineTo(-3*z,0);ctx.lineTo(-6*z,7*z);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore();}
- ctx.save();ctx.translate(px,py);ctx.scale(hk,hk);ctx.fillStyle='rgba(255,255,255,.92)';rr(-110,-20,220,36,18);ctx.fill();ctx.fillStyle='#eee6f7';rr(-70,-8,120,12,6);ctx.fill();
- const gg=ctx.createLinearGradient(-70,0,50,0);gg.addColorStop(0,'#ffe27a');gg.addColorStop(1,'#ff7a5c');ctx.fillStyle=gg;rr(-70,-8,120*sh.power,12,6);ctx.fill();
- txt('힘',-96,3,15,'#3b3355','',0,'left');txt(String(Math.round(sh.power*100)),96,3,15,'#3b3355','',0,'right');txt(sh.ang+'°',0,-28,18,'#3b3355','#fff',4);ctx.restore();}
+ ctx.save();ctx.translate(px,py);ctx.scale(hk,hk);ctx.fillStyle='rgba(255,255,255,.92)';rr(-110,-20,220,36,18);ctx.fill();const bx0=LANG==='ko'?-70:-50,bw=LANG==='ko'?120:100;ctx.fillStyle='#eee6f7';rr(bx0,-8,bw,12,6);ctx.fill();
+ const gg=ctx.createLinearGradient(bx0,0,bx0+bw,0);gg.addColorStop(0,'#ffe27a');gg.addColorStop(1,'#ff7a5c');ctx.fillStyle=gg;rr(bx0,-8,bw*sh.power,12,6);ctx.fill();
+ txt(tr('힘'),-96,3,15,'#3b3355','',0,'left');txt(String(Math.round(sh.power*100)),96,3,15,'#3b3355','',0,'right');txt(sh.ang+'°',0,-28,18,'#3b3355','#fff',4);ctx.restore();}
 
 /* =====================================================================
    9. 발사와 물리
    ===================================================================== */
 function throwAt(u,vx,vy,item,after,wt){wt=wt||.32;S.pend={u,vx,vy,item,after};S.state='windup';S.stateT=wt;u.anim='windup';u.animT=0;u.windT=wt;u.armFrom=0;u.windFrom=null;if(vx)u.face=Math.sign(vx);}
 const TIPS=['',
- '<b>① 던지기</b>화면 아무 곳이나 꾹 눌러서 <u>뒤로 당겼다가</u> 놓아요.<br>많이 당길수록 멀리 날아가요!',
- '<b>② 바람 보기</b>맨 위 가운데 <u>바람 화살표</u>를 보세요. 그쪽으로 휘어 날아가요.<br>점선 조준선을 보고 힘을 맞춰 봐요!',
- '<b>③ 무기 · 이동</b>오른쪽 아래에서 <u>특수 무기</u>를 골라 보세요 (하나씩뿐이니 아껴요!).<br>왼쪽 <u>동그란 조이스틱</u>을 밀면 걷고, 대각선 위로 꾹 누르면 점프해요.'];
+ tr('<b>① 던지기</b>화면 아무 곳이나 꾹 눌러서 <u>뒤로 당겼다가</u> 놓아요.<br>많이 당길수록 멀리 날아가요!'),
+ tr('<b>② 바람 보기</b>맨 위 가운데 <u>바람 화살표</u>를 보세요. 그쪽으로 휘어 날아가요.<br>점선 조준선을 보고 힘을 맞춰 봐요!'),
+ tr('<b>③ 무기 · 이동</b>오른쪽 아래에서 <u>특수 무기</u>를 골라 보세요 (하나씩뿐이니 아껴요!).<br>왼쪽 <u>동그란 조이스틱</u>을 밀면 걷고, 대각선 위로 꾹 누르면 점프해요.')];
 function showTip(n){const el=document.getElementById('tip');if(!TIPS[n]){show('tip',false);S.tutOn=false;return;}el.innerHTML=TIPS[n];show('tip',true);if(n>=TIPS.length-1)store.set('tut',1);}
 function fire(u,vx,vy,item){if(u.control==='human')show('tip',false);
  item=item||u.sel;if(u.items[item]!==undefined&&u.items[item]<=0)item='ball';
@@ -834,7 +845,7 @@ function stepProj(pr,dt){const it=ITEMS[pr.item],wet=S.weatherK==='rain'||S.weat
   if(tg&&bd<520){const ax=(tg[0]-pr.x)/bd,ay=(tg[1]-pr.y)/bd;pr.vx+=ax*420*dt;pr.vy+=ay*420*dt;}}if(pr.dig!==undefined){const sp=Math.hypot(pr.vx,pr.vy)||1;pr.vx=pr.vx/sp*360;pr.vy=pr.vy/sp*360;const st=360*dt;pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;pr.dig-=st;pr.dc=(pr.dc||0)+st;pr.t+=dt;if(pr.dc>9){pr.dc=0;carve(pr.x,pr.y,13);if(Math.random()<.5)burst(pr.x,pr.y,S.map.d1,2,90);}return;}
  pr.vx+=S.wind*WIND_K*it.wind*dt;pr.vy+=grav()*dt;if(wet){pr.vx*=1-.1*dt;pr.vy*=1-.03*dt;}pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;pr.t+=dt;if(it.home&&Math.random()<.35)parts.push({x:pr.x-pr.vx*.03,y:pr.y-pr.vy*.03,vx:rnd(-20,20),vy:rnd(-20,20),r:rnd(2,5),c:Math.random()<.5?'#ffb347':'#fff3a0',t:0,life:.4});pr.spin+=dt*(pr.vx>0?8:-8);}
 function updateProjs(dt){
- if(S.weatherK==='gust'&&!S.gusted&&projs.length&&projs[0].t>.55){S.gusted=true;const nw=clamp(S.wind+Math.round(rnd(-6,6)),-9,9);if(nw!==S.wind){S.wind=nw;setBanner('돌풍!','#5aa9e6',.7);}}
+ if(S.weatherK==='gust'&&!S.gusted&&projs.length&&projs[0].t>.55){S.gusted=true;const nw=clamp(S.wind+Math.round(rnd(-6,6)),-9,9);if(nw!==S.wind){S.wind=nw;setBanner(tr('돌풍!'),'#5aa9e6',.7);}}
  for(let n=0;n<3;n++)for(let i=projs.length-1;i>=0;i--){const pr=projs[i];stepProj(pr,dt/3);
   for(const e of S.units)if(e.team!==pr.owner.team&&!e.down){const [cx,cy]=hitC(e);S.closest=Math.min(S.closest,Math.hypot(pr.x-cx,pr.y-cy));}
   if(ITEMS[pr.item].split&&!pr.split&&pr.vy>0&&pr.t>.25){pr.split=true;projs.splice(i,1);const n=ITEMS[pr.item].split;for(let j=0;j<n;j++){const f=.7+.6*j/(n-1);projs.push({x:pr.x,y:pr.y,vx:pr.vx*f,vy:pr.vy*(.45+.3*Math.abs(j-(n-1)/2)/((n-1)/2)),item:'mini',owner:pr.owner,t:pr.t,spin:0,split:true});}burst(pr.x,pr.y,'#c9b6f2',10,120);SFX.split();continue;}
@@ -846,8 +857,8 @@ function updateProjs(dt){
   if(pr.x<-400||pr.x>W+400||pr.y>H+60){projs.splice(i,1);if(S.map.water&&pr.y>H){burst(clamp(pr.x,0,W),S.map.water,'#bfe6ff',14,200);SFX.splash();}}}}
 function damage(u,dmg,src,item,crit){if(src&&src.team===1&&S.foeMul)dmg=Math.max(1,Math.round(dmg*S.foeMul));
  if(src&&S.mode==='stage'&&src.team===0&&src.control==='human'&&['yarn','shoe','cushion','bomb'].includes(item))dmg=Math.round(dmg*(1+.1*Math.min(3,lvl(item))));
- if(u.down)return;let rest=dmg;if(u.shield>0){const a=Math.min(u.shield,rest);u.shield-=a;rest-=a;pops.push({x:u.x+30,y:u.y-120,s:'막음 '+a,c:'#5aa9e6',t:0});}
- if(rest<=0)return;u.hp-=rest;u.anim='hit';u.animT=0;pops.push(crit?{x:u.x,y:u.y-120*u.scale,s:'크리티컬! -'+rest,c:'#ffb000',t:0,big:1}:{x:u.x,y:u.y-110*u.scale,s:'-'+rest,c:'#ff4d6d',t:0});if(crit){S.critHit=true;SFX.crit();}
+ if(u.down)return;let rest=dmg;if(u.shield>0){const a=Math.min(u.shield,rest);u.shield-=a;rest-=a;pops.push({x:u.x+30,y:u.y-120,s:tr('막음 ')+a,c:'#5aa9e6',t:0});}
+ if(rest<=0)return;u.hp-=rest;u.anim='hit';u.animT=0;pops.push(crit?{x:u.x,y:u.y-120*u.scale,s:tr('크리티컬! -')+rest,c:'#ffb000',t:0,big:1}:{x:u.x,y:u.y-110*u.scale,s:'-'+rest,c:'#ff4d6d',t:0});if(crit){S.critHit=true;SFX.crit();}
  if(u.hp>rest&&S.mode!=='idle')say(u,line(u,'ouch'),1);
  if(src&&src.team!==u.team){S.dmgDealt+=rest;if(src.team===0&&src.control==='human'){S.stats.hits++;S.stats.maxHit=Math.max(S.stats.maxHit,rest);S.stats.dmg=(S.stats.dmg||0)+rest;if(crit)S.stats.crits=(S.stats.crits||0)+1;}}
  if(S.mode!=='idle'&&u.team===0&&(S.mode==='friend'||u.lead))buzz(crit?[60,40,90]:35);
@@ -862,13 +873,13 @@ function explode(pr,direct,hitU){(ITEMS[pr.item].boom?SFX.boom:direct?SFX.hit:SF
  const reach=it.r+30;for(const q of S.units){if(q.team===pr.owner.team)continue;// 우리 팀은 폭발에도 안 다쳐요
    const d=Math.max(0,hitDist(q,pr.x,pr.y)+30);if(d<reach){const dh=q===hitU;let dmg=Math.max(4,Math.round(it.d*(dh?1.25:1)*(1-.6*d/reach)));const cr=Math.random()<(it.crit||0)*(dh?1:.5);if(cr)dmg=Math.round(dmg*it.cm);
    damage(q,dmg,pr.owner,pr.item==='starp'?'shoe':pr.item==='mini'?'cushion':pr.item,cr);
-   if(it.tangle&&!q.down&&q.team!==pr.owner.team){q.tangle=true;if(pr.owner.team===0&&pr.owner.control==='human')S.stats.tangles=(S.stats.tangles||0)+1;pops.push({x:q.x,y:q.y-160*q.scale,s:'꽁꽁!',c:'#ff6fae',t:0});}
+   if(it.tangle&&!q.down&&q.team!==pr.owner.team){q.tangle=true;if(pr.owner.team===0&&pr.owner.control==='human')S.stats.tangles=(S.stats.tangles||0)+1;pops.push({x:q.x,y:q.y-160*q.scale,s:tr('꽁꽁!'),c:'#ff6fae',t:0});}
    if(it.knock&&!q.fly&&!q.down&&q!==pr.owner){const dir=Math.sign(q.x-pr.x)||Math.sign(pr.vx)||1;q.kvx=dir*it.knock*(dh?1:.5);}}}}
 function burst(x,y,c,n,sp){for(let i=0;i<n;i++){const a=rnd(0,6.28),v=rnd(.3,1)*sp;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.4,r:rnd(3,7),c,t:0,life:rnd(.5,1)});}}
 function updateUnits(dt){for(const u of S.units){u.animT+=dt;if(u.walkT>0)u.walkT-=dt;
  if(u.kvx){const nx=clamp(u.x+u.kvx*dt,12,W-12);const blk=hgt[Math.round(nx)]<u.y-24;if(blk)u.kvx=0;else u.x=nx;u.kvx*=Math.pow(.03,dt);if(Math.abs(u.kvx)<8)u.kvx=0;if(Math.random()<.4)burst(u.x,u.y,S.map.d1,1,60);}if(u.anim==='throw'&&u.animT>.45)u.anim='idle';if(u.anim==='hit'&&u.animT>1.4&&!u.down)u.anim='idle';if(u.anim==='taunt'&&u.animT>1.5)u.anim='idle';if(u.bubble){u.bubble.t+=dt;if(u.bubble.t>u.bubble.d)u.bubble=null;}
  if(u.fly||u.y>H+60)continue;const gy=hgt[Math.round(clamp(u.x,0,W-1))];
- if(u.y<gy-1){u.vy+=grav()*dt;u.y=Math.min(gy,u.y+u.vy*dt);u.falling=true;if(u.y>H+40&&!u.down){u.down=true;u.hp=0;setBanner(`${u.name} 낙하!`,'#7c5cd6',1);if(u.team===1&&!alive(1).length&&S.lastShooter&&S.lastShooter.team===0)S.stats.finisher='fall';}}
+ if(u.y<gy-1){u.vy+=grav()*dt;u.y=Math.min(gy,u.y+u.vy*dt);u.falling=true;if(u.y>H+40&&!u.down){u.down=true;u.hp=0;setBanner(trf(`{0} 낙하!`,[u.name]),'#7c5cd6',1);if(u.team===1&&!alive(1).length&&S.lastShooter&&S.lastShooter.team===0)S.stats.finisher='fall';}}
  else{u.y=gy;if(u.falling&&u.vy>520&&!u.down){damage(u,Math.round((u.vy-520)/40),null);}u.vy=0;u.falling=false;}}}
 
 /* =====================================================================
@@ -893,8 +904,8 @@ function aiWalkStep(u,dt){const d=u.aiWalk-u.x;if(Math.abs(d)<2){u.aiWalk=null;r
 function aiAct(u){u.aiWalk=null;
  const tg=pickTarget(u);if(!tg){S.state='resolve';S.stateT=.3;return;}
  const B=u.boss;S.lastShooter=u;S.dmgDealt=0;S.closest=1e9;
- if(B&&B.attack==='thunder'&&(S.bossTurns++)%2===0){const x=clamp(tg.x+rnd(-u.ai.ae*14,u.ai.ae*14),20,W-20);lightning(x,Math.round(22*(S.foeMul||1)),'먹구름 번개!');u.anim='throw';u.animT=0;S.state='resolve';S.stateT=1;return;}
- if(B&&B.attack==='mochi'){if((S.bossTurns++)%2===1){u.anim='taunt';u.animT=0;say(u,'쿵덕쿵덕~ 떡방아!',1.5);setBanner('떡방아 쿵덕!','#ff7aa2',1);SFX.throw();
+ if(B&&B.attack==='thunder'&&(S.bossTurns++)%2===0){const x=clamp(tg.x+rnd(-u.ai.ae*14,u.ai.ae*14),20,W-20);lightning(x,Math.round(22*(S.foeMul||1)),tr('먹구름 번개!'));u.anim='throw';u.animT=0;S.state='resolve';S.stateT=1;return;}
+ if(B&&B.attack==='mochi'){if((S.bossTurns++)%2===1){u.anim='taunt';u.animT=0;say(u,tr('쿵덕쿵덕~ 떡방아!'),1.5);setBanner(tr('떡방아 쿵덕!'),'#ff7aa2',1);SFX.throw();
    for(const dx of [-85,85]){const x=clamp(tg.x+dx+rnd(-u.ai.ae*8,u.ai.ae*8),20,W-20);projs.push({x,y:-40-rnd(0,90),vx:0,vy:60,item:'mochi',owner:u,t:1,bn:9,spin:0,split:true});}
    S.state='flying';S.gusted=true;return;}
   const s=plan(u,tg,'mochi');throwAt(u,s.vx,s.vy,'mochi');return;}
@@ -914,25 +925,25 @@ function aiAct(u){u.aiWalk=null;
    ===================================================================== */
 function nextUnit(){for(let k=0;k<2;k++){const t=S.teamTurn;S.teamTurn^=1;const list=S.units.filter(u=>u.team===t);for(let i=0;i<list.length;i++){const u=list[(S.ptr[t]+i)%list.length];if(!u.down){S.ptr[t]=(list.indexOf(u)+1)%list.length;return u;}}}return null;}
 function startTurn(){
- if(S.weatherK==='storm'&&S.turnNo>0&&Math.random()<.3){const tq=pickA(S.units.filter(v=>!v.down));lightning(clamp(tq.x+rnd(-110,110),20,W-20),14,'번개!');if(!alive(0).length||!alive(1).length){endCheck();return;}}
+ if(S.weatherK==='storm'&&S.turnNo>0&&Math.random()<.3){const tq=pickA(S.units.filter(v=>!v.down));lightning(clamp(tq.x+rnd(-110,110),20,W-20),14,tr('번개!'));if(!alive(0).length||!alive(1).length){endCheck();return;}}
  const u=nextUnit();if(!u){endCheck();return;}for(const v of S.units)v.tangled=false;S.cur=u;u.fuel=100;
- if(u.tangle){u.tangle=false;u.tangled=true;S.turnNo++;say(u,u.sprite.startsWith('cat')?'냥?! 털실에 꽁꽁~ 못 던지겠다냥!':'메에?! 털실에 묶여서 못 던지겠어~',1.8);setBanner(`${u.name} 꽁꽁 묶여서 한 번 쉬어요!`,'#ff6fae',1.2);SFX.boing();S.lastShooter=null;S.state='pause';S.stateT=1.7;['items','itemInfo','move','fuel'].forEach(i=>show(i,false));return;}
+ if(u.tangle){u.tangle=false;u.tangled=true;S.turnNo++;say(u,u.sprite.startsWith('cat')?tr('냥?! 털실에 꽁꽁~ 못 던지겠다냥!'):tr('메에?! 털실에 묶여서 못 던지겠어~'),1.8);setBanner(trf(`{0} 꽁꽁 묶여서 한 번 쉬어요!`,[u.name]),'#ff6fae',1.2);SFX.boing();S.lastShooter=null;S.state='pause';S.stateT=1.7;['items','itemInfo','move','fuel'].forEach(i=>show(i,false));return;}
  const W_=WEATHERS[S.weatherK].wind;S.wind=Math.round(rnd(-W_,W_)*(.35+.65*easeK()));
  S.turnNo++;
- if(u.control==='human'){S.state='aim';S.timer=20;SFX.turn();if(u.team===0&&S.mode!=='friend'&&!u.lead)setBanner(`${u.name} 차례!`,'#ff7aa2',.9);else setBanner(S.mode==='friend'?`${u.team+1}P ${u.name} 차례!`:'내 차례!',u.team?'#3fb68b':'#ff7aa2',.9);renderItems();const _ii=document.getElementById('itemInfo');clearTimeout(window._iiT);_ii.style.opacity=0;show('items',true);show('itemInfo',true);show('move',true);show('fuel',true);if(S.tutOn&&u.team===0)showTip(++S.tipN);}
+ if(u.control==='human'){S.state='aim';S.timer=20;SFX.turn();if(u.team===0&&S.mode!=='friend'&&!u.lead)setBanner(trf(`{0} 차례!`,[u.name]),'#ff7aa2',.9);else setBanner(S.mode==='friend'?trf(`{0}P {1} 차례!`,[u.team+1,u.name]):tr('내 차례!'),u.team?'#3fb68b':'#ff7aa2',.9);renderItems();const _ii=document.getElementById('itemInfo');clearTimeout(window._iiT);_ii.style.opacity=0;show('items',true);show('itemInfo',true);show('move',true);show('fuel',true);if(S.tutOn&&u.team===0)showTip(++S.tipN);}
  else{S.state='ai';S.stateT=1.7;S.aiDone=false;aiPickWalk(u);show('items',false);show('itemInfo',false);show('move',false);show('fuel',false);}}
 function lightning(x,dmg,label){SFX.bolt();const gy=hgt[Math.round(x)]<=H?hgt[Math.round(x)]:H;const pts=[];let y=0,xx=x+rnd(-60,60);while(y<gy){pts.push([xx,y]);y+=rnd(25,50);xx+=rnd(-25,25);}pts.push([x,gy]);bolt={pts,t:0};flash=1;
  if(gy<H)carve(x,gy,26);burst(x,gy,'#fff59d',24,260);shake=12;setBanner(label,'#5a5fd6',1);
  for(const q of S.units){if(q.down)continue;const d=Math.abs(q.x-x);if(d<70)damage(q,Math.round(dmg*(1-d/70))+3,null);}}
 function resolveMsg(){const sh=S.lastShooter;if(!sh)return;const mine=sh.team===0;
- if(S.critHit){S.critHit=false;setBanner(mine?'크리티컬!!':'아얏! 크리티컬 맞았다','#ffb000',1.2);}
- else if(S.dmgDealt>=30)setBanner(mine?'대박 명중!':'아야! 크게 맞았다','#f5a623',1.1);
- else if(S.dmgDealt>0)setBanner(mine?'명중!':'맞았다…','#f5a623',.9);
- else if(S.closest<95)setBanner(mine?'아깝다! 조금만 더!':'휴~ 아깝게 빗나감!','#7c5cd6',1.1);
- else setBanner(mine?'빗나감':'상대가 빗나갔다!','#9a8fb8',.8);
+ if(S.critHit){S.critHit=false;setBanner(mine?tr('크리티컬!!'):tr('아얏! 크리티컬 맞았다'),'#ffb000',1.2);}
+ else if(S.dmgDealt>=30)setBanner(mine?tr('대박 명중!'):tr('아야! 크게 맞았다'),'#f5a623',1.1);
+ else if(S.dmgDealt>0)setBanner(mine?tr('명중!'):tr('맞았다…'),'#f5a623',.9);
+ else if(S.closest<95)setBanner(mine?tr('아깝다! 조금만 더!'):tr('휴~ 아깝게 빗나감!'),'#7c5cd6',1.1);
+ else setBanner(mine?tr('빗나감'):tr('상대가 빗나갔다!'),'#9a8fb8',.8);
  if(S.dmgDealt===0){const foes=S.units.filter(v=>v.team!==sh.team&&!v.down);foes.forEach((v,i)=>{if(i&&Math.random()<.5)return;v.anim='taunt';v.animT=0;say(v,line(v,S.closest<95?'near':'taunt'),1.5);});if(foes.length)S.taunted=true;}}
 function endCheck(){
- for(const u of S.units)if(u.blink&&!u.down){u.blink=false;burst(u.x,u.y-50,'#7c5cd6',20,200);u.x=rnd(720,1130);u.y=Math.min(u.y,200);setBanner('그림자 대장이 사라졌다!','#3b3355',1);
+ for(const u of S.units)if(u.blink&&!u.down){u.blink=false;burst(u.x,u.y-50,'#7c5cd6',20,200);u.x=rnd(720,1130);u.y=Math.min(u.y,200);setBanner(tr('그림자 대장이 사라졌다!'),'#3b3355',1);
   let tries=0;while(hgt[Math.round(u.x)]>H&&tries++<40)u.x=rnd(720,1130);}
  const a0=alive(0).length,a1=alive(1).length;
  if(!a0||!a1){S.state='over';S.stateT=3;S.won=!!a0;(S.mode==='friend'||a0?SFX.win:SFX.lose)();const wt=a0?0:1;['items','itemInfo','move','fuel'].forEach(i=>show(i,false));
@@ -1007,7 +1018,7 @@ function tick(dt){
  updateFx(dt);updateUnits(dt);updateMove(dt);
  const st=S.state;
  if(st==='intro'){S.stateT-=dt;if(S.stateT<=0)startTurn();}
- else if(st==='aim'){if(!drag&&!S.tutOn){S.timer-=dt;if(S.timer<=0){setBanner('시간 초과!','#9a8fb8',.9);S.lastShooter=null;S.state='pause';S.stateT=.9;}}}
+ else if(st==='aim'){if(!drag&&!S.tutOn){S.timer-=dt;if(S.timer<=0){setBanner(tr('시간 초과!'),'#9a8fb8',.9);S.lastShooter=null;S.state='pause';S.stateT=.9;}}}
  else if(st==='ai'){S.stateT-=dt;if(S.cur&&S.cur.aiWalk!=null&&S.stateT>.4)aiWalkStep(S.cur,dt);if(S.stateT<=0&&!S.aiDone){S.aiDone=true;aiAct(S.cur);}}
  else if(st==='windup'){S.stateT-=dt;if(S.stateT<=0){const p=S.pend;S.pend=null;fire(p.u,p.vx,p.vy,p.item);if(p.after)p.after();}}
  else if(st==='flying'){updateProjs(dt);if(!projs.length){S.state='resolve';S.stateT=.7;}}
@@ -1023,7 +1034,7 @@ function render(dt){updCam(dt);
  const edgeY={L:[],R:[]};for(const u of S.units){if(u.down)continue;const L=u.x<EX0+10,Rr=u.x>EX1-10;if(!L&&!Rr)continue;const k=hk*1.2,x=L?EX0+22*k:EX1-22*k,d=L?-1:1,ey=edgeY[L?'L':'R'];let y=clamp(u.y-50,EY0+120,H-140);for(const q of ey)if(Math.abs(q-y)<40*k)y=q+40*k;ey.push(y);// 여러 명이면 겹치지 않게 아래로
   ctx.fillStyle=u.team?'#ff6b8b':'#5fcf6a';ctx.strokeStyle='#fff';ctx.lineWidth=3*k;ctx.beginPath();ctx.moveTo(x+d*14*k,y);ctx.lineTo(x-d*6*k,y-13*k);ctx.lineTo(x-d*6*k,y+13*k);ctx.closePath();ctx.stroke();ctx.fill();
   txt(u.name,x-d*10*k,y-20*k,13*k,'#fff','#3b3355',4,L?'left':'right');}
- if(S.state==='ai'&&S.cur&&S.stateT>.15){const u=S.cur,[,bh]=SIZE[u.sprite];const by=u.y-bh*u.scale-80;ctx.fillStyle='#fff';rr(u.x-44,by,88,30,14);ctx.fill();txt('조준 중…',u.x,by+21,16,'#3b3355','',0);}
+ if(S.state==='ai'&&S.cur&&S.stateT>.15){const u=S.cur,[,bh]=SIZE[u.sprite];const by=u.y-bh*u.scale-80;ctx.fillStyle='#fff';rr(u.x-44,by,88,30,14);ctx.fill();txt(tr('조준 중…'),u.x,by+21,16,'#3b3355','',0);}
  for(const pr of projs){const it=ITEMS[pr.item],im=IMG[it.img];if(pr.y<-10){ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(pr.x-8,16);ctx.lineTo(pr.x+8,16);ctx.lineTo(pr.x,4);ctx.fill();continue;}
   {const sp=Math.hypot(pr.vx,pr.vy)||1;for(let k=1;k<=4;k++){ctx.globalAlpha=.16*(1-k/5);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(pr.x-pr.vx/sp*k*9,pr.y-pr.vy/sp*k*9,it.size*.32*(1-k/6),0,7);ctx.fill();}ctx.globalAlpha=1;
    const gy=hgt[clamp(Math.round(pr.x),0,W-1)];if(gy<=H&&gy>pr.y){const d=gy-pr.y,a=Math.max(0,.25-d/1400);if(a>0){ctx.fillStyle=`rgba(30,20,40,${a})`;ctx.beginPath();ctx.ellipse(pr.x,gy+2,it.size*.45*(1+d/500),it.size*.12,0,0,7);ctx.fill();}}}
@@ -1048,7 +1059,7 @@ function toggleFS(){const d=document,el=d.documentElement;
  if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return;}
  const req=el.requestFullscreen||el.webkitRequestFullscreen;if(!req)return;
  try{Promise.resolve(req.call(el,{navigationUI:'hide'})).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}).catch(()=>{});}catch(e){}}
-function fsLabel(){const on=!!(document.fullscreenElement||document.webkitFullscreenElement);for(const id of ['fsBtn','fsHome'])document.getElementById(id).textContent=on?'전체화면 끄기':'전체화면';}
+function fsLabel(){const on=!!(document.fullscreenElement||document.webkitFullscreenElement);for(const id of ['fsBtn','fsHome'])document.getElementById(id).textContent=on?tr('전체화면 끄기'):tr('전체화면');}
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{fsLabel();setTimeout(resize,100);}));
 for(const id of ['fsBtn','fsHome'])document.getElementById(id).onclick=toggleFS;
 if(fsOK())document.getElementById('fsHome').classList.remove('hide');
@@ -1064,50 +1075,50 @@ function begin(mode,units,env,stage){
    stageLabel:stage?`${stage.id} · ${MAPS[env.map].name} · ${TIMES[env.timeK].name} · ${WEATHERS[env.weatherK].name}`:`${MAPS[env.map].name} · ${TIMES[env.timeK].name} · ${WEATHERS[env.weatherK].name}`};
  genWorld();placeUnits();parts=[];pops=[];projs=[];bolt=null;
  ['home','intro','friend','result','shop'].forEach(i=>show(i,false));show('menuBtn',true);show('sndBtn',true);show('fsBtn',fsOK());playSong(stage?stage.ci:Math.floor(Math.random()*5));
- setBanner(stage?(stage.boss?`보스전! ${units.find(u=>u.boss).name}`:`스테이지 ${stage.id}`):'친구 대결!',stage&&stage.boss?'#e2557f':'#7c5cd6',1.4);}
+ setBanner(stage?(stage.boss?trf(`보스전! {0}`,[units.find(u=>u.boss).name]):trf(`스테이지 {0}`,[stage.id])):tr('친구 대결!'),stage&&stage.boss?'#e2557f':'#7c5cd6',1.4);}
 let introEnv=null,introStage=null;
 function openIntro(st){introStage=st;introEnv=rollEnv(st);const foes=buildStageUnits(st);
  const fs=foes.filter(u=>u.team===1).map(u=>`<div class="foe ${u.boss?'boss':''}"><img src="${URL_[u.sprite]}" alt="">${u.name}${u.boss?'':''}</div>`).join('');
- const al=foes.filter(u=>u.team===0&&!u.lead).map(u=>`<div class="foe"><img src="${URL_[u.sprite]}" alt="">${u.name} (동료)</div>`).join('');
+ const al=foes.filter(u=>u.team===0&&!u.lead).map(u=>trf(`<div class="foe"><img src="{0}" alt="">{1} (동료)</div>`,[URL_[u.sprite],u.name])).join('');
  const b=foes.find(u=>u.boss);const best=prog[st.id]||{};
- document.getElementById('introCard').innerHTML=`<h2 style="color:${st.boss?'#e2557f':'#7c5cd6'}">${st.boss?'보스전 ':'스테이지 '}${st.id}</h2>
-  <div class="sub">${st.ci+1}장 ${CHAPTERS[st.ci].name}${b?' · '+b.boss.desc:''}</div>
-  <div class="env"><span>${MAPS[introEnv.map].name}</span><span>${TIMES[introEnv.timeK].name}</span><span>${WEATHERS[introEnv.weatherK].name}</span>${MAPS[introEnv.map].grav?'<span>약한 중력</span>':''}${helped(st)?'<span>도움 모드: 상대가 조금 약해져요</span>':''}</div>
-  <div class="foes">${al}${al?'<div class="foe" style="justify-content:center;font-size:1.4em">VS</div>':''}${fs}</div>
-  <div class="ms"><div><b>★</b>승리하기</div>${st.missions.map((m,i)=>`<div><b>${i?'★★★':'★★'}</b>${mText(m,st)}${best['m'+i]?' <span class="ok">달성</span>':''}</div>`).join('')}</div>
-  <div class="row2"><button class="btn w" id="iBack">뒤로</button>${st.g<2?'':'<button class="btn w" id="iReroll">날씨 다시 뽑기</button>'}<button class="btn y" id="iGo">출발!</button></div>`;
+ document.getElementById('introCard').innerHTML=trf(`<h2 style="color:{0}">{1}{2}</h2>
+  <div class="sub">{3}장 {4}{5}</div>
+  <div class="env"><span>{6}</span><span>{7}</span><span>{8}</span>{9}{10}</div>
+  <div class="foes">{11}{12}{13}</div>
+  <div class="ms"><div><b>★</b>승리하기</div>{14}</div>
+  <div class="row2"><button class="btn w" id="iBack">뒤로</button>{15}<button class="btn y" id="iGo">출발!</button></div>`,[st.boss?'#e2557f':'#7c5cd6',st.boss?tr('보스전 '):tr('스테이지 '),st.id,st.ci+1,CHAPTERS[st.ci].name,b?' · '+b.boss.desc:'',MAPS[introEnv.map].name,TIMES[introEnv.timeK].name,WEATHERS[introEnv.weatherK].name,MAPS[introEnv.map].grav?tr('<span>약한 중력</span>'):'',helped(st)?tr('<span>도움 모드: 상대가 조금 약해져요</span>'):'',al,al?'<div class="foe" style="justify-content:center;font-size:1.4em">VS</div>':'',fs,st.missions.map((m,i)=>`<div><b>${i?'★★★':'★★'}</b>${mText(m,st)}${best['m'+i]?tr(' <span class="ok">달성</span>'):''}</div>`).join(''),st.g<2?'':tr('<button class="btn w" id="iReroll">날씨 다시 뽑기</button>')]);
  show('result',false);show('intro',true);
  document.getElementById('iBack').onclick=()=>{if(S&&S.mode!=='idle')goHome();else show('intro',false);};
  {const rb=document.getElementById('iReroll');if(rb)rb.onclick=()=>openIntro(st);}
  document.getElementById('iGo').onclick=()=>begin('stage',buildStageUnits(st),introEnv,st);}
-function mText(m,st){return m==='fast'?`${st.fastN}턴 안에 승리`:MISSIONS[m].t;}
+function mText(m,st){return m==='fast'?trf(`{0}턴 안에 승리`,[st.fastN]):MISSIONS[m].t;}
 function finish(){
  hideGameUI();const won=S.won;const card=document.getElementById('resultCard');
- if(S.mode==='friend'){card.innerHTML=`<h2 style="color:#7c5cd6">${won?'1P':'2P'} 팀 승리!</h2><div class="sub">한 판 더?</div><button class="btn p" id="rAgain">다시 하기</button><button class="btn w" id="rHome">처음으로</button>`;
+ if(S.mode==='friend'){card.innerHTML=trf(`<h2 style="color:#7c5cd6">{0} 팀 승리!</h2><div class="sub">한 판 더?</div><button class="btn p" id="rAgain">다시 하기</button><button class="btn w" id="rHome">처음으로</button>`,[won?'1P':'2P']);
   show('result',true);document.getElementById('rAgain').onclick=startFriend;document.getElementById('rHome').onclick=goHome;return;}
  const st=S.stage;const ms=st.missions.map(m=>won&&MISSIONS[m].ok(S));const starsN=won?1+ms.filter(Boolean).length:0;
  if(won)delete fails[st.id];else fails[st.id]=(fails[st.id]||0)+1;store.set('fails',fails);
  const old=prog[st.id]||{stars:0};if(won){prog[st.id]={stars:Math.max(old.stars||0,starsN),m0:old.m0||ms[0],m1:old.m1||ms[1]};store.set('prog',prog);}
  const bonus=WEATHERS[S.weatherK].bonus||1;const reward=Math.round((won?50+starsN*20+(st.boss?100:0):10)*bonus);store.set('coins',store.get('coins',0)+reward);S.reward=reward;const newAch=achAfterGame(won);
  const next=STAGES[st.g+1];
- card.innerHTML=`<h2 style="color:${won?'#ff7aa2':'#7c5cd6'}">${won?(st.boss?'보스 격파!':'승리!'):'아쉽다!'}</h2>
-  <div class="stars">${[1,2,3].map(i=>i<=starsN?'★':'<i>★</i>').join('')}</div>
-  <div class="ms"><div><b>★</b>승리하기 <span class="${won?'ok':'no'}">${won?'성공':'실패'}</span></div>${st.missions.map((m,i)=>`<div><b>${i?'★★★':'★★'}</b>${mText(m,st)} <span class="${ms[i]?'ok':'no'}">${ms[i]?'성공':'실패'}</span></div>`).join('')}</div>
-  <div class="sub">코인 +${reward}${bonus>1?' (무지개 보너스)':''}</div>${newAch.map(a=>`<div class="achNew">★ 업적 달성! ${a.n} · 코인 +${a.r}</div>`).join('')}
-  ${won?`<button class="btn y" id="rAd"><span class="adtag">광고</span>보고 보상 2배 (+${reward})</button>`:`<button class="btn y" id="rAd"><span class="adtag">광고</span>보고 이어하기 (체력 50, 1회)</button>`}
-  ${won&&next?`<button class="btn p" id="rNext">다음: 스테이지 ${next.id}${next.boss?' (보스)':''}</button>`:''}
-  <div class="row2"><button class="btn w" id="rAgain">다시 하기</button><button class="btn w" id="rHome">스테이지 목록</button></div>`;
+ card.innerHTML=trf(`<h2 style="color:{0}">{1}</h2>
+  <div class="stars">{2}</div>
+  <div class="ms"><div><b>★</b>승리하기 <span class="{3}">{4}</span></div>{5}</div>
+  <div class="sub">코인 +{6}{7}</div>{8}
+  {9}
+  {10}
+  <div class="row2"><button class="btn w" id="rAgain">다시 하기</button><button class="btn w" id="rHome">스테이지 목록</button></div>`,[won?'#ff7aa2':'#7c5cd6',won?(st.boss?tr('보스 격파!'):tr('승리!')):tr('아쉽다!'),[1,2,3].map(i=>i<=starsN?'★':'<i>★</i>').join(''),won?'ok':'no',won?tr('성공'):tr('실패'),st.missions.map((m,i)=>`<div><b>${i?'★★★':'★★'}</b>${mText(m,st)} <span class="${ms[i]?'ok':'no'}">${ms[i]?tr('성공'):tr('실패')}</span></div>`).join(''),reward,bonus>1?tr(' (무지개 보너스)'):'',newAch.map(a=>trf(`<div class="achNew">★ 업적 달성! {0} · 코인 +{1}</div>`,[a.n,a.r])).join(''),won?trf(`<button class="btn y" id="rAd"><span class="adtag">광고</span>보고 보상 2배 (+{0})</button>`,[reward]):tr(`<button class="btn y" id="rAd"><span class="adtag">광고</span>보고 이어하기 (체력 50, 1회)</button>`),won&&next?trf(`<button class="btn p" id="rNext">다음: 스테이지 {0}{1}</button>`,[next.id,next.boss?tr(' (보스)'):'']):'']);
  show('result',true);
  const ad=document.getElementById('rAd');if((won&&S.adUsed)||(!won&&S.continued))ad.classList.add('hide');
  ad.onclick=()=>playAd(()=>{if(won){store.set('coins',store.get('coins',0)+S.reward);S.adUsed=true;ad.classList.add('hide');}
-  else{S.continued=true;for(const u of S.units){u.crying=false;u.bubble=null;}const me=lead();me.hp=50;me.down=false;me.anim='idle';if(me.y>H)placeUnits();for(const u of S.units)if(!u.down)u.anim='idle';show('result',false);show('menuBtn',true);show('sndBtn',true);show('fsBtn',fsOK());S.state='pause';S.stateT=.6;S.teamTurn=0;setBanner('다시 한 번!','#ff7aa2',1);}});
+  else{S.continued=true;for(const u of S.units){u.crying=false;u.bubble=null;}const me=lead();me.hp=50;me.down=false;me.anim='idle';if(me.y>H)placeUnits();for(const u of S.units)if(!u.down)u.anim='idle';show('result',false);show('menuBtn',true);show('sndBtn',true);show('fsBtn',fsOK());S.state='pause';S.stateT=.6;S.teamTurn=0;setBanner(tr('다시 한 번!'),'#ff7aa2',1);}});
  if(document.getElementById('rNext'))document.getElementById('rNext').onclick=()=>openIntro(next);
  document.getElementById('rAgain').onclick=()=>openIntro(st);document.getElementById('rHome').onclick=goHome;}
 function playAd(cb){show('ad',true);let n=3;const el=document.getElementById('adCount');el.textContent=n;const prev=S.state;S.state='paused';
  const iv=setInterval(()=>{n--;el.textContent=n;if(n<=0){clearInterval(iv);show('ad',false);S.state=prev;cb();}},800);}
 
-function renderItems(){if(!S||!S.cur)return;const u=S.cur;const el=document.getElementById('items');const si=ITEMS[u.sel];document.getElementById('itemInfo').textContent=`${si.name} · ${si.info} · 크리 ${Math.round(si.crit*100)}%`;clearTimeout(window._iiT);const ii=document.getElementById('itemInfo');ii.style.opacity=1;window._iiT=setTimeout(()=>{ii.style.opacity=0;},2600);
- el.innerHTML=ITEM_ORDER.map(k=>{const it=ITEMS[k],c=u.items[k];const canAd=it.ad&&c<=0&&!S.adFish&&S.mode==='stage';const badge=canAd?'<b class="ad">광고</b>':`<b>${c===Infinity?'∞':c}</b>`;
+function renderItems(){if(!S||!S.cur)return;const u=S.cur;const el=document.getElementById('items');const si=ITEMS[u.sel];document.getElementById('itemInfo').textContent=trf(`{0} · {1} · 크리 {2}%`,[si.name,si.info,Math.round(si.crit*100)]);clearTimeout(window._iiT);const ii=document.getElementById('itemInfo');ii.style.opacity=1;window._iiT=setTimeout(()=>{ii.style.opacity=0;},2600);
+ el.innerHTML=ITEM_ORDER.map(k=>{const it=ITEMS[k],c=u.items[k];const canAd=it.ad&&c<=0&&!S.adFish&&S.mode==='stage';const badge=canAd?tr('<b class="ad">광고</b>'):`<b>${c===Infinity?'∞':c}</b>`;
   return `<button class="it ${u.sel===k?'sel':''} ${c<=0&&!canAd?'off':''}" data-k="${k}" aria-label="${it.name}"><img src="${URL_[it.img]}" alt="">${badge}<span>${it.name}</span></button>`;}).join('');}
 document.getElementById('items').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b||!S||S.state!=='aim')return;const k=b.dataset.k,u=S.cur;
  if(u.items[k]>0){u.sel=k;renderItems();}else if(ITEMS[k].ad&&!S.adFish&&S.mode==='stage'){const tm=S.timer;playAd(()=>{S.adFish=true;u.items[k]=1;u.sel=k;S.timer=tm;renderItems();});}});
@@ -1119,88 +1130,88 @@ function unlocked(st){return st.g===0||(prog[STAGES[st.g-1].id]||{}).stars>0;}
 function goHome(){paused=false;show('pauseOv',false);setTimeout(checkDaily,400);playSong(5);if(S&&S.mode!=='idle'){idleScene();}hideGameUI();['intro','friend','result','shop'].forEach(i=>show(i,false));buildHome();show('home',true);}
 function buildHome(){
  document.getElementById('coinTxt').textContent=store.get('coins',0);achDerived();document.getElementById('achTxt').textContent=ACH.filter(a=>ach.got[a.k]).length+'/'+ACH.length;
- const other=myChar==='lamb'?'cat':'lamb';document.getElementById('swapChar').innerHTML=`<img src="${URL_[myChar]}" alt="">${myChar==='lamb'?'양이':'냥이'}로 플레이 · 바꾸기`;
- document.getElementById('tabs').innerHTML=CHAPTERS.map((c,i)=>{const lk=!unlocked(STAGES[i*5]);return `<button class="tab ${i===viewCh?'on':''} ${lk?'lock':''}" data-i="${i}">${i+1}장 ${c.name}${lk?' (잠김)':''}</button>`;}).join('');
+ const other=myChar==='lamb'?'cat':'lamb';document.getElementById('swapChar').innerHTML=trf(`<img src="{0}" alt="">{1}로 플레이 · 바꾸기`,[URL_[myChar],myChar==='lamb'?tr('양이'):tr('냥이')]);
+ document.getElementById('tabs').innerHTML=CHAPTERS.map((c,i)=>{const lk=!unlocked(STAGES[i*5]);return trf(`<button class="tab {0} {1}" data-i="{2}">{3}장 {4}{5}</button>`,[i===viewCh?'on':'',lk?'lock':'',i,i+1,c.name,lk?tr(' (잠김)'):'']);}).join('');
  const c=CHAPTERS[viewCh],list=STAGES.filter(s=>s.ci===viewCh);let nextG=STAGES.findIndex(s=>!(prog[s.id]||{}).stars);
  const el=document.getElementById('chapter');el.style.background=`linear-gradient(135deg,${c.color[0]},${c.color[1]})`;
  const tot=list.reduce((a,s)=>a+((prog[s.id]||{}).stars||0),0);
- el.innerHTML=`<div class="bgname">${viewCh+1}장 · ${c.name}<small>${c.story}<br>별 ${tot} / 15 · 맵: ${[...new Set(c.maps)].map(m=>MAPS[m].name).join(', ')}</small></div>
-  <svg class="path" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M8 24 Q20 8 30 22 T52 22 T74 22 T94 22" fill="none" stroke="rgba(255,255,255,.7)" stroke-width=".8" stroke-dasharray="1.5 1.5"/></svg>`+
+ el.innerHTML=trf(`<div class="bgname">{0}장 · {1}<small>{2}<br>별 {3} / 15 · 맵: {4}</small></div>
+  <svg class="path" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M8 24 Q20 8 30 22 T52 22 T74 22 T94 22" fill="none" stroke="rgba(255,255,255,.7)" stroke-width=".8" stroke-dasharray="1.5 1.5"/></svg>`,[viewCh+1,c.name,c.story,tot,[...new Set(c.maps)].map(m=>MAPS[m].name).join(', ')])+
   list.map(s=>{const p=prog[s.id]||{},lk=!unlocked(s);const bossK=CHAPTERS[s.ci].boss,bs=BOSSES[bossK];
-   if(s.boss)return `<button class="node boss ${lk?'lock':''} ${s.g===nextG?'next':''}" data-g="${s.g}"><img src="${URL_[bs.sprite||(myChar==='lamb'?'cat':'lamb')]}" alt=""><span class="n">보스 ${s.id}</span><span class="st">${lk?'잠김':starStr(p.stars||0)}</span></button>`;
-   return `<button class="node ${lk?'lock':''} ${s.g===nextG?'next':''}" data-g="${s.g}"><span class="n">${s.id}</span><span class="st">${lk?'잠김':starStr(p.stars||0)}</span></button>`;}).join('');
- document.getElementById('homeNote').style.color='';document.getElementById('homeNote').textContent='맵은 장마다 컨셉대로, 시간과 날씨는 랜덤으로 바뀌어요 · 별 3개를 모두 모아보세요';}
+   if(s.boss)return trf(`<button class="node boss {0} {1}" data-g="{2}"><img src="{3}" alt=""><span class="n">보스 {4}</span><span class="st">{5}</span></button>`,[lk?'lock':'',s.g===nextG?'next':'',s.g,URL_[bs.sprite||(myChar==='lamb'?'cat':'lamb')],s.id,lk?tr('잠김'):starStr(p.stars||0)]);
+   return `<button class="node ${lk?'lock':''} ${s.g===nextG?'next':''}" data-g="${s.g}"><span class="n">${s.id}</span><span class="st">${lk?tr('잠김'):starStr(p.stars||0)}</span></button>`;}).join('');
+ document.getElementById('homeNote').style.color='';document.getElementById('homeNote').textContent=tr('맵은 장마다 컨셉대로, 시간과 날씨는 랜덤으로 바뀌어요 · 별 3개를 모두 모아보세요');}
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;viewCh=+b.dataset.i;store.set('viewCh',viewCh);buildHome();});
-document.getElementById('chapter').addEventListener('click',e=>{const b=e.target.closest('.node');if(!b)return;const st=STAGES[+b.dataset.g];if(!unlocked(st)){const n=document.getElementById('homeNote');n.textContent='앞 스테이지를 먼저 깨주세요!';n.style.color='#e2557f';clearTimeout(n._t);n._t=setTimeout(buildHome,1800);return;}openIntro(st);});
+document.getElementById('chapter').addEventListener('click',e=>{const b=e.target.closest('.node');if(!b)return;const st=STAGES[+b.dataset.g];if(!unlocked(st)){const n=document.getElementById('homeNote');n.textContent=tr('앞 스테이지를 먼저 깨주세요!');n.style.color='#e2557f';clearTimeout(n._t);n._t=setTimeout(buildHome,1800);return;}openIntro(st);});
 document.getElementById('swapChar').onclick=()=>{myChar=myChar==='lamb'?'cat':'lamb';store.set('char',myChar);idleScene();buildHome();};
 
 /* 상점 — 코인으로 스테이지 모드 캐릭터 강화 (친구 대결엔 적용 안 됨) */
 const SHOP=[
- {k:'hp',name:'튼튼한 몸',img:null,desc:l=>`최대 체력 +10 · 지금 ${100+l*10}`,cost:[150,300,500,800,1200]},
- {k:'yarn',name:'단단한 털실',img:'yarn',desc:l=>`털실 그물 데미지 +10% · 지금 +${l*10}%`,cost:[120,250,450]},
- {k:'shoe',name:'반짝 별사탕',img:'shoe',desc:l=>`별사탕 데미지 +10% · 지금 +${l*10}%`,cost:[150,300,550]},
- {k:'cushion',name:'꽉 찬 달 폭탄',img:'cushion',desc:l=>`달 폭탄 데미지 +10% · 지금 +${l*10}%`,cost:[250,450,700]},
- {k:'bomb',name:'더 큰 폭탄',img:'bomb',desc:l=>`폭탄 데미지 +10% · 지금 +${l*10}%`,cost:[300,600,900]},
- {k:'fish',name:'미사일 창고',img:'fish',desc:l=>l?'꽁치 미사일 1개를 들고 시작해요 (완료)':'꽁치 미사일 1개를 들고 시작해요 (광고 없이)',cost:[1500]}];
+ {k:'hp',name:tr('튼튼한 몸'),img:null,desc:l=>trf(`최대 체력 +10 · 지금 {0}`,[100+l*10]),cost:[150,300,500,800,1200]},
+ {k:'yarn',name:tr('단단한 털실'),img:'yarn',desc:l=>trf(`털실 그물 데미지 +10% · 지금 +{0}%`,[l*10]),cost:[120,250,450]},
+ {k:'shoe',name:tr('반짝 별사탕'),img:'shoe',desc:l=>trf(`별사탕 데미지 +10% · 지금 +{0}%`,[l*10]),cost:[150,300,550]},
+ {k:'cushion',name:tr('꽉 찬 달 폭탄'),img:'cushion',desc:l=>trf(`달 폭탄 데미지 +10% · 지금 +{0}%`,[l*10]),cost:[250,450,700]},
+ {k:'bomb',name:tr('더 큰 폭탄'),img:'bomb',desc:l=>trf(`폭탄 데미지 +10% · 지금 +{0}%`,[l*10]),cost:[300,600,900]},
+ {k:'fish',name:tr('미사일 창고'),img:'fish',desc:l=>l?tr('꽁치 미사일 1개를 들고 시작해요 (완료)'):tr('꽁치 미사일 1개를 들고 시작해요 (광고 없이)'),cost:[1500]}];
 const ACH=[
- {k:'win1',n:'첫 승리',d:'스테이지에서 처음 이기기',v:'wins',g:1,r:30},
- {k:'win10',n:'꾸준한 승리',d:'스테이지 10번 이기기',v:'wins',g:10,r:100},
- {k:'win50',n:'승리의 달인',d:'스테이지 50번 이기기',v:'wins',g:50,r:300},
- {k:'boss1',n:'첫 보스 격파',d:'보스 1마리 이기기',v:'bosses',g:1,r:80},
- {k:'boss5',n:'꿈나라 영웅',d:'보스 5마리 모두 이기기',v:'bosses',g:5,r:500},
- {k:'crit10',n:'크리티컬!',d:'크리티컬 10번 터뜨리기',v:'crits',g:10,r:80},
- {k:'crit50',n:'크리티컬 장인',d:'크리티컬 50번 터뜨리기',v:'crits',g:50,r:200},
- {k:'dmg1k',n:'힘이 세졌어',d:'모두 합쳐 데미지 1,000',v:'dmg',g:1000,r:100},
- {k:'dmg10k',n:'파괴왕',d:'모두 합쳐 데미지 10,000',v:'dmg',g:10000,r:400},
- {k:'tangle5',n:'털실 장인',d:'털실 그물로 5번 묶기',v:'tangles',g:5,r:80},
- {k:'bomb1',n:'쾅!',d:'폭탄으로 마지막 한 방',v:'bombKO',g:1,r:60},
- {k:'perfect',n:'털끝 하나 안 다침',d:'체력이 꽉 찬 채로 이기기',v:'perfect',g:1,r:150},
- {k:'star15',n:'별 수집가',d:'한 장에서 별 15개 모두 모으기',v:'fullCh',g:1,r:200},
- {k:'daily7',n:'개근상',d:'7일 연속 출석하기',v:'streak',g:7,r:200}];
+ {k:'win1',n:tr('첫 승리'),d:tr('스테이지에서 처음 이기기'),v:'wins',g:1,r:30},
+ {k:'win10',n:tr('꾸준한 승리'),d:tr('스테이지 10번 이기기'),v:'wins',g:10,r:100},
+ {k:'win50',n:tr('승리의 달인'),d:tr('스테이지 50번 이기기'),v:'wins',g:50,r:300},
+ {k:'boss1',n:tr('첫 보스 격파'),d:tr('보스 1마리 이기기'),v:'bosses',g:1,r:80},
+ {k:'boss5',n:tr('꿈나라 영웅'),d:tr('보스 5마리 모두 이기기'),v:'bosses',g:5,r:500},
+ {k:'crit10',n:tr('크리티컬!'),d:tr('크리티컬 10번 터뜨리기'),v:'crits',g:10,r:80},
+ {k:'crit50',n:tr('크리티컬 장인'),d:tr('크리티컬 50번 터뜨리기'),v:'crits',g:50,r:200},
+ {k:'dmg1k',n:tr('힘이 세졌어'),d:tr('모두 합쳐 데미지 1,000'),v:'dmg',g:1000,r:100},
+ {k:'dmg10k',n:tr('파괴왕'),d:tr('모두 합쳐 데미지 10,000'),v:'dmg',g:10000,r:400},
+ {k:'tangle5',n:tr('털실 장인'),d:tr('털실 그물로 5번 묶기'),v:'tangles',g:5,r:80},
+ {k:'bomb1',n:tr('쾅!'),d:tr('폭탄으로 마지막 한 방'),v:'bombKO',g:1,r:60},
+ {k:'perfect',n:tr('털끝 하나 안 다침'),d:tr('체력이 꽉 찬 채로 이기기'),v:'perfect',g:1,r:150},
+ {k:'star15',n:tr('별 수집가'),d:tr('한 장에서 별 15개 모두 모으기'),v:'fullCh',g:1,r:200},
+ {k:'daily7',n:tr('개근상'),d:tr('7일 연속 출석하기'),v:'streak',g:7,r:200}];
 let ach=store.get('ach',{c:{},got:{}});
 function achDerived(){const c=ach.c;c.bosses=STAGES.filter(s=>s.boss&&(prog[s.id]||{}).stars).length;c.fullCh=CHAPTERS.some((ch,ci)=>STAGES.filter(s=>s.ci===ci).reduce((a,s)=>a+((prog[s.id]||{}).stars||0),0)>=15)?1:0;c.streak=Math.max(c.streak||0,(store.get('daily',{n:0}).n)||0);}
 function achCheck(){achDerived();const out=[];for(const a of ACH)if(!ach.got[a.k]&&(ach.c[a.v]||0)>=a.g){ach.got[a.k]=1;out.push(a);store.set('coins',store.get('coins',0)+a.r);}store.set('ach',ach);return out;}
 function achAfterGame(won){const c=ach.c,st=S.stats;const add=(k,v)=>c[k]=(c[k]||0)+(v||0);
  if(won)add('wins',1);add('crits',st.crits);add('dmg',st.dmg);add('tangles',st.tangles);if(won&&st.finisher==='bomb')add('bombKO',1);const me=lead();if(won&&me.hp>=me.maxHp)add('perfect',1);return achCheck();}
 function buildAch(){achDerived();const done=ACH.filter(a=>ach.got[a.k]).length;
- document.getElementById('achCard').innerHTML=`<h2 style="color:#7c5cd6">업적</h2><div class="sub">${done} / ${ACH.length} 달성 · 달성하면 코인이 바로 들어와요</div><div class="alist">`+
-  ACH.map(a=>{const v=Math.min(a.g,ach.c[a.v]||0),ok=ach.got[a.k];return `<div class="arow ${ok?'done':''}"><span class="ic">★</span><div class="d">${a.n}<small>${a.d}${a.g>1?` · ${v.toLocaleString()} / ${a.g.toLocaleString()}`:''}</small>${!ok&&a.g>1?`<div class="bar"><i style="width:${v/a.g*100}%"></i></div>`:''}</div><span class="rw">${ok?'완료':`<span class="coin"></span> ${a.r}`}</span></div>`;}).join('')+
-  `</div><button class="btn w" id="achBack">돌아가기</button>`;
+ document.getElementById('achCard').innerHTML=trf(`<h2 style="color:#7c5cd6">업적</h2><div class="sub">{0} / {1} 달성 · 달성하면 코인이 바로 들어와요</div><div class="alist">`,[done,ACH.length])+
+  ACH.map(a=>{const v=Math.min(a.g,ach.c[a.v]||0),ok=ach.got[a.k];return `<div class="arow ${ok?'done':''}"><span class="ic">★</span><div class="d">${a.n}<small>${a.d}${a.g>1?` · ${v.toLocaleString()} / ${a.g.toLocaleString()}`:''}</small>${!ok&&a.g>1?`<div class="bar"><i style="width:${v/a.g*100}%"></i></div>`:''}</div><span class="rw">${ok?tr('완료'):`<span class="coin"></span> ${a.r}`}</span></div>`;}).join('')+
+  tr(`</div><button class="btn w" id="achBack">돌아가기</button>`);
  document.getElementById('achBack').onclick=()=>{show('achOv',false);buildHome();};}
 document.getElementById('toAch').onclick=()=>{buildAch();show('achOv',true);};
 const DAILY=[20,30,40,50,60,80,150];
 function dstr(t){const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function checkDaily(){const today=dstr(Date.now()),dl=store.get('daily',{d:'',n:0});if(dl.d===today)return;
  const n=dl.d===dstr(Date.now()-864e5)?dl.n%7+1:1,r=DAILY[n-1];store.set('daily',{d:today,n});store.set('coins',store.get('coins',0)+r);ach.c.streak=Math.max(ach.c.streak||0,n);const na=achCheck();
- document.getElementById('dailyCard').innerHTML=`<h2 style="color:#ff6f9a">출석 보상 ${n}일째!</h2><div class="sub">매일 들어오면 보상이 커져요 · 하루 빠지면 1일부터 다시</div>
-  <div class="days">${DAILY.map((c,i)=>`<div class="day ${i+1<n?'got':''} ${i+1===n?'now':''}">${i+1}일<b>${c}</b></div>`).join('')}</div>
-  <div class="sub" style="color:#5a3d00">코인 +${r}</div>${na.map(a=>`<div class="achNew">★ 업적 달성! ${a.n} +${a.r}</div>`).join('')}<button class="btn y" id="dOk">받기</button>`;
+ document.getElementById('dailyCard').innerHTML=trf(`<h2 style="color:#ff6f9a">출석 보상 {0}일째!</h2><div class="sub">매일 들어오면 보상이 커져요 · 하루 빠지면 1일부터 다시</div>
+  <div class="days">{1}</div>
+  <div class="sub" style="color:#5a3d00">코인 +{2}</div>{3}<button class="btn y" id="dOk">받기</button>`,[n,DAILY.map((c,i)=>trf(`<div class="day {0} {1}">{2}일<b>{3}</b></div>`,[i+1<n?'got':'',i+1===n?'now':'',i+1,c])).join(''),r,na.map(a=>trf(`<div class="achNew">★ 업적 달성! {0} +{1}</div>`,[a.n,a.r])).join('')]);
  show('dailyOv',true);SFX.coin();document.getElementById('dOk').onclick=()=>{show('dailyOv',false);buildHome();};}
 function buildShop(msg){const coins=store.get('coins',0);
- document.getElementById('shopCard').innerHTML=`<h2 style="color:#7c5cd6">상점</h2><div class="sub">모은 코인으로 강해지기 · 보유 <span class="coin"></span> ${coins}</div>`+
+ document.getElementById('shopCard').innerHTML=trf(`<h2 style="color:#7c5cd6">상점</h2><div class="sub">모은 코인으로 강해지기 · 보유 <span class="coin"></span> {0}</div>`,[coins])+
   SHOP.map(it=>{const l=lvl(it.k),max=it.cost.length,c=it.cost[l];
    return `<div class="srow"><img src="${it.img?URL_[it.img]:URL_[myChar]}" alt=""><div class="d">${it.name} <span class="lv">${'★'.repeat(l)}<i>${'★'.repeat(max-l)}</i></span><small>${it.desc(l)}</small></div>`+
-    (l>=max?'<button class="buy" disabled>최대</button>':`<button class="buy" data-k="${it.k}" ${coins<c?'disabled':''}><span class="coin"></span>${c}</button>`)+'</div>';}).join('')+
-  `<h2 style="color:#ff6f9a;font-size:1.5em;margin-top:.6em">꾸미기</h2><div class="sub">머리에 쓰는 장식 · 하나를 골라 쓸 수 있어요</div>`+
-  HATS.map(h=>{const own=hat.own.includes(h.k),on=hat.on===h.k;return `<div class="srow"><img class="hat" src="${URL_['h_'+h.k]}" alt=""><div class="d">${h.name}<small>${own?(on?'쓰고 있어요':'가지고 있어요'):'코인으로 사기'}</small></div>`+
-   (own?`<button class="buy hatb" data-h="${h.k}">${on?'벗기':'쓰기'}</button>`:`<button class="buy hatb" data-h="${h.k}" ${coins<h.cost?'disabled':''}><span class="coin"></span>${h.cost}</button>`)+'</div>';}).join('')+
-  `<div class="note">${msg||'강화는 스테이지 모드에만 적용돼요 · 친구 대결은 공평하게 기본 상태로 해요'}</div><button class="btn w" id="shopBack">돌아가기</button>`;
+    (l>=max?tr('<button class="buy" disabled>최대</button>'):`<button class="buy" data-k="${it.k}" ${coins<c?'disabled':''}><span class="coin"></span>${c}</button>`)+'</div>';}).join('')+
+  tr(`<h2 style="color:#ff6f9a;font-size:1.5em;margin-top:.6em">꾸미기</h2><div class="sub">머리에 쓰는 장식 · 하나를 골라 쓸 수 있어요</div>`)+
+  HATS.map(h=>{const own=hat.own.includes(h.k),on=hat.on===h.k;return `<div class="srow"><img class="hat" src="${URL_['h_'+h.k]}" alt=""><div class="d">${h.name}<small>${own?(on?tr('쓰고 있어요'):tr('가지고 있어요')):tr('코인으로 사기')}</small></div>`+
+   (own?`<button class="buy hatb" data-h="${h.k}">${on?tr('벗기'):tr('쓰기')}</button>`:`<button class="buy hatb" data-h="${h.k}" ${coins<h.cost?'disabled':''}><span class="coin"></span>${h.cost}</button>`)+'</div>';}).join('')+
+  trf(`<div class="note">{0}</div><button class="btn w" id="shopBack">돌아가기</button>`,[msg||tr('강화는 스테이지 모드에만 적용돼요 · 친구 대결은 공평하게 기본 상태로 해요')]);
  document.getElementById('shopBack').onclick=()=>{show('shop',false);buildHome();};}
 document.getElementById('shopCard').addEventListener('click',e=>{const hb=e.target.closest('.hatb');if(hb){if(hb.disabled)return;const h=HATS.find(x=>x.k===hb.dataset.h);
   if(!hat.own.includes(h.k)){const coins=store.get('coins',0);if(coins<h.cost)return;store.set('coins',coins-h.cost);hat.own.push(h.k);hat.on=h.k;SFX.coin();}else hat.on=hat.on===h.k?'':h.k;
-  store.set('hat',hat);if(S&&S.mode==='idle')idleScene();buildShop(hat.on===h.k?`${h.name} 쓰기!`:`${h.name} 벗었어요`);return;}
+  store.set('hat',hat);if(S&&S.mode==='idle')idleScene();buildShop(hat.on===h.k?trf(`{0} 쓰기!`,[h.name]):trf(`{0} 벗었어요`,[h.name]));return;}
  const b=e.target.closest('.buy');if(!b||b.disabled)return;const it=SHOP.find(x=>x.k===b.dataset.k),l=lvl(it.k),c=it.cost[l],coins=store.get('coins',0);
- if(l>=it.cost.length||coins<c)return;store.set('coins',coins-c);SFX.coin();up[it.k]=l+1;store.set('up',up);buildShop(`${it.name} ${l+1}단계 완료!`);});
+ if(l>=it.cost.length||coins<c)return;store.set('coins',coins-c);SFX.coin();up[it.k]=l+1;store.set('up',up);buildShop(trf(`{0} {1}단계 완료!`,[it.name,l+1]));});
 document.getElementById('toShop').onclick=()=>{buildShop();show('shop',true);};
 
 /* 친구 대결 (한 폰) — 나중에 온라인 2대2·3대3으로 확장할 자리 */
 let fMode=store.get('fmode','1v1');
-function buildFriend(){document.getElementById('fMode').innerHTML=['1v1','2v2','3v3'].map(m=>`<button class="chip ${fMode===m?'on':''}" data-m="${m}">${m.replace('v',' 대 ')}</button>`).join('');}
+function buildFriend(){document.getElementById('fMode').innerHTML=['1v1','2v2','3v3'].map(m=>`<button class="chip ${fMode===m?'on':''}" data-m="${m}">${m.replace('v',tr(' 대 '))}</button>`).join('');}
 document.getElementById('fMode').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;fMode=b.dataset.m;store.set('fmode',fMode);buildFriend();});
 document.getElementById('toFriend').onclick=()=>{buildFriend();show('friend',true);};
 document.getElementById('fBack').onclick=()=>show('friend',false);
 document.getElementById('fStart').onclick=startFriend;
-function startFriend(){const n=+fMode[0];const u=[];const A=['양이','파랑양','양이2'],B=['냥이','회색냥','냥이2'];
+function startFriend(){const n=+fMode[0];const u=[];const A=[tr('양이'),tr('파랑양'),tr('양이2')],B=[tr('냥이'),tr('회색냥'),tr('냥이2')];
  for(let i=0;i<n;i++)u.push(makeUnit({team:0,control:'human',sprite:i%2?'lamb2':'lamb',name:A[i],label:'1P'}));
  for(let i=0;i<n;i++)u.push(makeUnit({team:1,control:'human',sprite:i%2?'cat2':'cat',name:B[i],label:'2P'}));
  const mk=pickA(Object.keys(MAPS)),sp=MAPS[mk].space;begin('friend',u,{map:mk,timeK:sp?'space':pickA(['day','sunset','night']),weatherK:pickA(sp?['clear','meteor','solarwind']:Object.keys(WEATHERS).filter(w=>w!=='meteor'&&w!=='solarwind'))},null);}
