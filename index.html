@@ -440,9 +440,11 @@ function hand(u){if(u.sprite==='cloudboss')return [u.x,u.y-40];return [u.x-11*u.
 function hitC(u){if(u.sprite==='moonrabbit')return [u.x,u.y-62,42];if(u.sprite==='cloudboss')return [u.x,u.y-55,52];if(u.sprite==='snowman')return [u.x,u.y-70,46];return [u.x,u.y-40*u.scale,30*u.scale];}
 
 // 난이도: d는 1-1에서 0, 마지막 스테이지에서 1. 이 표의 숫자만 바꾸면 전체 난이도가 조절돼요.
-const DIFF={aim:[10,4.5],power:[.12,.05],foeHp:[55,120],bossHp:[80,185],bossAim:2.5,foeDmg:[.75,1.05],dots:[14,7],special:[.15,.6],helpAfter:2,helpHp:.85,helpAim:2};
+const DIFF={aim:[10,4.5],power:[.12,.05],foeHp:[50,115],bossHp:[65,180],bossAim:[4.5,2],foeDmg:[.75,1.05],dots:[14,7],special:[.1,.6],curve:1.4,helpAfter:2,helpHp:.85,helpAim:2};
 const lerp=(r,d)=>r[0]+(r[1]-r[0])*d;
-const stageD=st=>(st.g/(STAGES.length-1))**.75;// 앞쪽에서 조금 더 빨리 어려워지는 곡선
+const stageD=st=>(st.g/(STAGES.length-1))**DIFF.curve;// 처음엔 천천히, 4~5장에서 가파르게 어려워지는 곡선
+const easeK=()=>S&&S.mode==='stage'&&S.stage?clamp(S.stage.g/9,0,1):1;// 1장~2장 초반: 평평한 땅·가까운 거리·약한 바람
+const padX=()=>S&&S.map&&(S.map.void||S.map.blocks)?0:Math.round((1-easeK())*170);// 앞쪽에서 조금 더 빨리 어려워지는 곡선
 let fails=store.get('fails',{});
 const helped=st=>(fails[st.id]||0)>=DIFF.helpAfter;
 function buildStageUnits(st){
@@ -453,13 +455,13 @@ function buildStageUnits(st){
  {const me=u[0];me.hp=me.maxHp=100+lvl('hp')*10;me.items.yarn+=lvl('yarn');me.items.shoe+=lvl('shoe');me.items.cushion+=lvl('cushion');me.items.fish+=lvl('fish');me.items.bomb+=lvl('bomb');}
  if(st.ally)u.push(makeUnit({team:0,control:'ai',sprite:ally2,name:mine==='lamb'?'꽁이':'꽁냥',label:'동료',ai:{ae:2.5,pe:.04}}));
  const baseHp=lerp(DIFF.foeHp,d)*hm;
- if(st.boss){const b=BOSSES[CHAPTERS[st.ci].boss];const dl=st.g/(STAGES.length-1),hp=Math.round(lerp(DIFF.bossHp,dl)*hm);
-  u.push(makeUnit({team:1,control:'ai',sprite:b.sprite||foe,name:b.name,label:'보스',boss:b,hp,maxHp:hp,scale:b.scale||1,fly:!!b.fly,shield:b.shield||0,maxShield:b.shield||0,ai:{ae:lerp(DIFF.aim,dl)+DIFF.bossAim+(help?DIFF.helpAim:0),pe:sk.pe,sp:sk.sp}}));
+ if(st.boss){const b=BOSSES[CHAPTERS[st.ci].boss];const dl=stageD(st),hp=Math.round(lerp(DIFF.bossHp,dl)*hm);
+  u.push(makeUnit({team:1,control:'ai',sprite:b.sprite||foe,name:b.name,label:'보스',boss:b,hp,maxHp:hp,scale:b.scale||1,fly:!!b.fly,shield:b.shield||0,maxShield:b.shield||0,ai:{ae:lerp(DIFF.aim,dl)+lerp(DIFF.bossAim,dl)+(help?DIFF.helpAim:0),pe:sk.pe,sp:sk.sp}}));
   if(st.ci>=3)u.push(makeUnit({team:1,control:'ai',sprite:foe2,name:pickA(ENEMY_NAMES[foe2]),label:'부하',hp:Math.round(40*hm),maxHp:Math.round(40*hm),ai:{ae:sk.ae+2,pe:sk.pe,sp:sk.sp}}));}
  else for(let i=0;i<st.foes;i++){const sp=i?foe2:foe,hp=st.foes>1?Math.round(baseHp*.6):Math.round(baseHp*(st.tough?1.2:1));
   u.push(makeUnit({team:1,control:'ai',sprite:sp,name:pickA(ENEMY_NAMES[sp]),label:'상대',hp,maxHp:hp,ai:st.foes>1?{ae:sk.ae+1,pe:sk.pe,sp:sk.sp}:sk}));}
  return u;}
-function placeUnits(){for(const t of [0,1]){const list=S.units.filter(u=>u.team===t);list.forEach((u,i)=>{u.x=t?1050-i*120:150+i*120;u.face=t?-1:1;
+function placeUnits(){for(const t of [0,1]){const list=S.units.filter(u=>u.team===t);list.forEach((u,i)=>{u.x=t?1050-padX()-i*120:150+padX()+i*120;u.face=t?-1:1;
   if(u.fly){u.x=980;u.y=230;}else u.y=hgt[Math.round(u.x)];});}}
 
 /* =====================================================================
@@ -467,13 +469,13 @@ function placeUnits(){for(const t of [0,1]){const list=S.units.filter(u=>u.team=
    ===================================================================== */
 function genWorld(){
  const m=S.map,p=[rnd(0,6.28),rnd(0,6.28),rnd(0,6.28)];blocks=[];islands=[];
- const spawns=S.units.filter(u=>!u.fly).map(u=>u.team?1050-S.units.filter(v=>v.team===1&&!v.fly).indexOf(u)*120:150+S.units.filter(v=>v.team===0).indexOf(u)*120);
+ const spawns=S.units.filter(u=>!u.fly).map(u=>u.team?1050-padX()-S.units.filter(v=>v.team===1&&!v.fly).indexOf(u)*120:150+padX()+S.units.filter(v=>v.team===0).indexOf(u)*120);
  if(m.blocks){let x=0,i=0;while(x<W){let w=i===0?300:rnd(130,190);if(x+w>W-300&&x<W-300)w=W-300-x;if(x>=W-300)w=W-x;
    const top=i===0||x>=W-300?420:(Math.abs(x+w/2-600)<140?rnd(270,310):rnd(330,450));if(w>0)blocks.push({x,w,top});x+=w;if(x<W-10){blocks.push({x,w:24,top:565,gap:true});x+=24;}i++;}
   for(const b of blocks)for(let xx=Math.floor(b.x);xx<Math.min(W,b.x+b.w);xx++)hgt[xx]=b.top;}
  else if(m.void){islands=[{c:180,w:190,t:400},{c:430,w:110,t:rnd(320,380)},{c:640,w:130,t:rnd(260,330)},{c:840,w:100,t:rnd(330,390)},{c:1030,w:210,t:400}];
   for(let x=0;x<W;x++){hgt[x]=H+200;for(const is of islands)if(Math.abs(x-is.c)<is.w/2)hgt[x]=is.t-10*Math.sin((x-is.c)/18+p[0])*(Math.abs(x-is.c)<is.w/2-20?1:.3);}}
- else for(let x=0;x<W;x++)hgt[x]=m.gen(x,p);
+ else{const tf=.3+.7*easeK();let av=0;for(let x=0;x<W;x++){hgt[x]=m.gen(x,p);av+=hgt[x]/W;}for(let x=0;x<W;x++)hgt[x]=av+(hgt[x]-av)*tf;}
  if(!m.blocks)for(const sx of spawns){const base=hgt[sx];if(base>H)continue;for(let x=sx-60;x<=sx+60;x++){if(x<0||x>=W||hgt[x]>H)continue;const w=clamp((60-Math.abs(x-sx))/30,0,1);hgt[x]+= (base-hgt[x])*w;}}
  for(let x=0;x<W;x++)hgt[x]=clamp(hgt[x],120,floorMax());
  speck=Array.from({length:120},()=>({x:rnd(0,W),y:rnd(200,H),r:rnd(1.5,4.5)}));
@@ -745,7 +747,7 @@ function startTurn(){
  if(S.weatherK==='storm'&&S.turnNo>0&&Math.random()<.3){const tq=pickA(S.units.filter(v=>!v.down));lightning(clamp(tq.x+rnd(-110,110),20,W-20),14,'번개!');if(!alive(0).length||!alive(1).length){endCheck();return;}}
  const u=nextUnit();if(!u){endCheck();return;}for(const v of S.units)v.tangled=false;S.cur=u;u.fuel=100;
  if(u.tangle){u.tangle=false;u.tangled=true;S.turnNo++;say(u,u.sprite.startsWith('cat')?'냥?! 털실에 꽁꽁~ 못 던지겠다냥!':'메에?! 털실에 묶여서 못 던지겠어~',1.8);setBanner(`${u.name} 꽁꽁 묶여서 한 번 쉬어요!`,'#ff6fae',1.2);SFX.boing();S.lastShooter=null;S.state='pause';S.stateT=1.7;['items','itemInfo','move','fuel'].forEach(i=>show(i,false));return;}
- const W_=WEATHERS[S.weatherK].wind;S.wind=Math.round(rnd(-W_,W_));
+ const W_=WEATHERS[S.weatherK].wind;S.wind=Math.round(rnd(-W_,W_)*(.35+.65*easeK()));
  S.turnNo++;
  if(u.control==='human'){S.state='aim';S.timer=20;SFX.turn();if(u.team===0&&S.mode!=='friend'&&!u.lead)setBanner(`${u.name} 차례!`,'#ff7aa2',.9);else setBanner(S.mode==='friend'?`${u.team+1}P ${u.name} 차례!`:'내 차례!',u.team?'#3fb68b':'#ff7aa2',.9);renderItems();show('items',true);show('itemInfo',true);show('move',true);show('fuel',true);}
  else{S.state='ai';S.stateT=1.2;S.aiDone=false;show('items',false);show('itemInfo',false);show('move',false);show('fuel',false);}}
@@ -861,7 +863,7 @@ if(fsOK())document.getElementById('fsHome').classList.remove('hide');
 let autoFs=false;addEventListener('pointerdown',()=>{if(autoFs)return;autoFs=true;const standalone=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
  if(!standalone&&matchMedia('(pointer:coarse)').matches&&fsOK()&&!(document.fullscreenElement||document.webkitFullscreenElement))toggleFS();},true);
 function hideGameUI(){['items','itemInfo','move','fuel','menuBtn','sndBtn','fsBtn'].forEach(i=>show(i,false));}
-function rollEnv(st){const c=CHAPTERS[st.ci];const map=c.maps[st.si]||pickA(c.maps);return {map,timeK:pickA(c.times),weatherK:pickA(c.weathers)};}
+function rollEnv(st){const c=CHAPTERS[st.ci];const map=c.maps[st.si]||pickA(c.maps);if(st.g<2)return {map,timeK:'day',weatherK:st.g?'blossom':'clear'};return {map,timeK:pickA(c.times),weatherK:pickA(c.weathers)};}
 function begin(mode,units,env,stage){
  S={mode,stage,map:MAPS[env.map],mapK:env.map,timeK:env.timeK,weatherK:env.weatherK,units,teamTurn:0,ptr:[0,0],turnNo:0,state:'intro',stateT:1.4,timer:20,wind:0,cur:null,
    adUsed:false,continued:false,bossTurns:0,firstHint:mode==='stage'&&stage&&stage.g===0,stats:{turns:0,special:0,hits:0,maxHit:0,moved:false,finisher:null},
