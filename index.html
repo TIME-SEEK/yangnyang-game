@@ -34,7 +34,7 @@ button:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
 .it b.ad{background:#5a3d00;color:#ffd84d}
 .it.sel{background:#fff4c2;box-shadow:0 0 0 .2em #f5a623,0 .2em 0 #c98a12}
 .it.off{opacity:.45}
-#itemInfo{transition:opacity .4s;max-width:22em;text-align:right;background:rgba(255,255,255,.88);border-radius:1em;padding:.25em .8em;font-size:.8em;color:#3b3355;pointer-events:none!important}
+#itemInfo{transition:opacity .4s;max-width:15em;text-align:right;background:rgba(255,255,255,.88);border-radius:1em;padding:.25em .8em;font-size:.8em;color:#3b3355;pointer-events:none!important}
 #rc{position:absolute;right:calc(1.4% + var(--sr));bottom:calc(2.4% + var(--sb));display:flex;flex-direction:column;align-items:flex-end;gap:.45em;pointer-events:none}
 #rc>*{pointer-events:auto}.rcrow{display:flex;gap:.4em}
 /* 왼쪽: 조이스틱 (좌우로 밀면 걷기, 대각선 위로 꾹 = 점프) */
@@ -502,7 +502,7 @@ const floorMax=()=>S.map.void?H+220:H-24;
 const ENEMY_NAMES={cat:['냥이'],cat2:['회색냥','구름냥'],lamb:['양이'],lamb2:['파랑양','솜사탕양']};
 function makeUnit(o){const items=Object.fromEntries(ITEM_ORDER.map(k=>[k,ITEMS[k].count]));
  return Object.assign({x:0,y:0,vy:0,hp:100,maxHp:100,face:1,anim:'idle',animT:0,items,sel:'ball',fuel:100,scale:1,down:false,shield:0,maxShield:0,ai:{ae:3,pe:.05}},o);}
-function hand(u){if(u.sprite==='cloudboss')return [u.x,u.y-40];return [u.x-8*u.face*u.scale,u.y-66*u.scale];}
+function hand(u){if(u.sprite==='cloudboss')return [u.x,u.y-40];if(BODY['S_'+u.sprite])return [u.x+SPR_HOLD.rel[0]*u.face*u.scale,u.y+SPR_HOLD.rel[1]*u.scale];return [u.x-8*u.face*u.scale,u.y-66*u.scale];}
 // 맞는 범위: 양이·냥이는 발목부터 머리 꼭대기까지 세로 캡슐(머리도 맞아요). 반환값은 '표면까지 거리'(0보다 작으면 닿음)
 function hitDist(u,px,py){if(/^(lamb|cat)2?$/.test(u.sprite)){const s=u.scale,yy=clamp(py,u.y-90*s,u.y-28*s);return Math.hypot(px-u.x,py-yy)-34*s;}const [cx,cy,r]=hitC(u);return Math.hypot(px-cx,py-cy)-r;}
 function hitC(u){if(u.sprite==='moonrabbit')return [u.x,u.y-62,42];if(u.sprite==='cloudboss')return [u.x,u.y-55,52];if(u.sprite==='snowman')return [u.x,u.y-70,46];return /^(lamb|cat)2?$/.test(u.sprite)?[u.x,u.y-52*u.scale,33*u.scale]:[u.x,u.y-40*u.scale,30*u.scale];}
@@ -671,15 +671,31 @@ function drawSprUnit(u,alpha,spr){const base=u.sprite.startsWith('cat')?'cat':'l
  let im=(ser&&BODY['S_'+u.sprite+'_c'])||spr;if(dk)im=darkOf(im,'S_'+u.sprite);
  const m=u.face*P.dir;let rot=0,sy=1;
  if(u.anim==='idle'&&!u.down)sy=1+Math.sin(time*3+u.x)*.012;// 숨쉬기
- if(u.anim==='windup')rot=-.12*Math.min(1,u.animT*4);if(u.anim==='throw')rot=.16*Math.max(0,1-u.animT*2.2);if(u.anim==='aim'&&drag&&S.cur===u)rot=-.08*aimPull();
- if(hurt&&!u.down)rot+=Math.sin(u.animT*30)*.05*Math.max(0,1-u.animT);
+  if(hurt&&!u.down)rot+=Math.sin(u.animT*30)*.05*Math.max(0,1-u.animT);
+ if(!u.down)drawSprHold(u,true);// 머리 뒤로 지나갈 땐 몸 뒤에 그려서 가려지게
  ctx.save();ctx.scale(m,1);ctx.rotate(rot*P.dir);ctx.scale(1,sy);const w=im.naturalWidth*k,h=SPR_H*s;ctx.drawImage(im,-P.ax*k,-h,w,h);
  if(u.hat&&!u.down){const hi=IMG['h_'+u.hat];if(hi&&hi.naturalWidth){const tw=P.hat[2]*k*.62,th=tw*hi.naturalHeight/hi.naturalWidth;ctx.drawImage(hi,(P.hat[0]-P.ax)*k-tw/2,(P.hat[1]-spr.naturalHeight)*k-th*.6,tw,th);}}
  if(u.crying){const kk=s*.9;P.eyes.forEach((e,ei)=>{const ex=(e[0]-P.ax)*k,eyy=(e[1]-spr.naturalHeight)*k,side=ei?1:-1;
    ctx.strokeStyle='rgba(110,195,255,.9)';ctx.lineWidth=3.5*kk;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ex,eyy+4*kk);ctx.quadraticCurveTo(ex+side*3*kk,eyy+13*kk,ex+side*2*kk,eyy+20*kk);ctx.stroke();
    for(let i=0;i<3;i++){const ph=(time*1.5+i/3+ei*.17)%1;ctx.globalAlpha=alpha*(1-ph);ctx.fillStyle='#6ec3ff';const dx=ex+side*(3+ph*14)*kk,dy=eyy+(7+ph*ph*40);ctx.beginPath();ctx.arc(dx,dy,3*kk,0,7);ctx.fill();}ctx.globalAlpha=alpha;});}
  ctx.restore();
- if(!u.down&&(u.anim==='aim'&&drag&&S.cur===u||u.anim==='windup'||u.anim==='throw'))drawPhotoArm(u,BODYP[base],k,base,true);}
+ if(!u.down)drawSprHold(u,false);}
+// 전신 그림은 손이 주머니 안이라 팔을 따로 붙이지 않고, 무기를 몸 앞(가슴)→머리 위 뒤→앞으로 휘둘러 던지게
+const SPR_HOLD={chest:[24,-40],chestC:[34,-28],back:[-16,-134],rel:[24,-112]};
+function sprHoldPos(u){const f=u.face,H=SPR_HOLD,C=u.sprite.startsWith('cat')?H.chestC:H.chest,L=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k],ease=k=>k*k*(3-2*k);
+ if(u.anim==='aim'&&drag&&S.cur===u){const q=L(C,H.back,ease(aimPull()));return {p:q,item:u.sel};}
+ if(u.anim==='windup'&&S.pend&&S.pend.u===u){const k=Math.min(1,u.animT/(u.windT||.3));let q;
+  if(k<.45)q=L(u.windFrom||C,H.back,ease(k/.45));else{const a=(k-.45)/.55,ang=Math.PI*(1-a*a)*.62;// 머리 위로 크게 원을 그리며 앞으로
+   const cx=0,cy=-104,r=Math.hypot(H.back[0],H.back[1]-cy);const a0=Math.atan2(H.back[1]-cy,H.back[0]),a1=Math.atan2(H.rel[1]-cy,H.rel[0]);const aa=a0+(a1-a0)*(a*a);q=[cx+Math.cos(aa)*r,cy+Math.sin(aa)*r];}
+  return {p:q,item:S.pend.item,k};}
+ return null;}
+function drawSprHold(u,back){const s=u.scale,f=u.face;
+ if(!back&&u.anim==='throw'&&u.animT<.22){const a=1-u.animT/.22;ctx.save();ctx.strokeStyle='rgba(255,255,255,'+(.85*a)+')';ctx.lineWidth=7*s;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,-104*s,32*s,f>0?-2.3:-0.84,f>0?-0.25:-2.89,f<0);ctx.stroke();ctx.restore();}
+ const h=sprHoldPos(u);if(!h)return;const rising=!(h.k>.45);if((h.p[0]<6||rising&&h.p[1]<-52)!==back)return;const it=ITEMS[h.item],im=it&&IMG[it.img];if(!im||!im.naturalWidth)return;
+ const iw=it.size*.95,ih=iw*im.naturalHeight/im.naturalWidth,x=h.p[0]*f*s,y=h.p[1]*s;
+ ctx.save();
+ ctx.fillStyle='rgba(0,0,0,.12)';ctx.beginPath();ctx.ellipse(x+2,y+3,iw*.42,ih*.42,0,0,7);ctx.fill();
+ ctx.translate(x,y);ctx.rotate((h.k||0)*f*3);ctx.drawImage(im,-iw/2,-ih/2,iw,ih);ctx.restore();}
 function drawPhotoUnit(u,alpha){if(BODY['S_'+u.sprite])return drawSprUnit(u,alpha,BODY['S_'+u.sprite]);const base=u.sprite.startsWith('cat')?'cat':'lamb',P=BODYP[base],k=BK*u.scale,dk=u.boss&&u.boss.dark;let body=BODY['B_'+u.sprite];if(dk)body=darkOf(body,'B_'+u.sprite);const m=u.face*P.dir;// m=1: 사진 그대로
  ctx.save();ctx.scale(m,1);ctx.drawImage(body,-P.ax*k,-P.ay*k,body.naturalWidth*k,body.naturalHeight*k);
  const hk=headKey(u);let him=HEAD[hk+(u.sprite==='cat2'?'2':'')];if(him&&dk)him=darkOf(him,'H_'+hk);
@@ -772,7 +788,7 @@ const aimPull=()=>drag?Math.min(Math.hypot(drag.x-drag.sx,drag.y-drag.sy),230)/2
 function cpos(e){const r=cvs.getBoundingClientRect();return {x:((e.clientX-r.left)/r.width*cvs.width-offX)/scale,y:((e.clientY-r.top)/r.height*cvs.height-offY)/scale};}
 cvs.addEventListener('pointerdown',e=>{if(!S||S.state!=='aim')return;cvs.setPointerCapture(e.pointerId);const p=cpos(e);drag={sx:p.x,sy:p.y,x:p.x,y:p.y};S.cur.anim='aim';});
 cvs.addEventListener('pointermove',e=>{if(!drag)return;const p=cpos(e);drag.x=p.x;drag.y=p.y;});
-cvs.addEventListener('pointerup',()=>{if(!drag)return;const sh=shot();const af=15+110*aimPull();drag=null;const u=S.cur;u.anim='idle';if(sh&&S.state==='aim'){throwAt(u,sh.vx,sh.vy,u.sel,null,.2);u.armFrom=af;}});
+cvs.addEventListener('pointerup',()=>{if(!drag)return;const sh=shot();const hp=S.cur&&sprHoldPos(S.cur);const af=15+110*aimPull();drag=null;const u=S.cur;u.anim='idle';if(sh&&S.state==='aim'){throwAt(u,sh.vx,sh.vy,u.sel,null,.2);u.armFrom=af;u.windFrom=hp&&hp.p;}});
 cvs.addEventListener('pointercancel',()=>{drag=null;});
 function shot(){if(!drag)return null;const dx=drag.sx-drag.x,dy=drag.sy-drag.y,len=Math.hypot(dx,dy);const power=Math.min(len/230,1);if(power<.08)return null;return {vx:dx/len*power*MAXV,vy:dy/len*power*MAXV,power,ang:Math.round(Math.atan2(-dy,Math.abs(dx))*180/Math.PI)};}
 function drawAim(){
@@ -799,11 +815,11 @@ function drawAim(){
 /* =====================================================================
    9. 발사와 물리
    ===================================================================== */
-function throwAt(u,vx,vy,item,after,wt){wt=wt||.32;S.pend={u,vx,vy,item,after};S.state='windup';S.stateT=wt;u.anim='windup';u.animT=0;u.windT=wt;u.armFrom=0;if(vx)u.face=Math.sign(vx);}
+function throwAt(u,vx,vy,item,after,wt){wt=wt||.32;S.pend={u,vx,vy,item,after};S.state='windup';S.stateT=wt;u.anim='windup';u.animT=0;u.windT=wt;u.armFrom=0;u.windFrom=null;if(vx)u.face=Math.sign(vx);}
 const TIPS=['',
  '<b>① 던지기</b>화면 아무 곳이나 꾹 눌러서 <u>뒤로 당겼다가</u> 놓아요.<br>많이 당길수록 멀리 날아가요!',
  '<b>② 바람 보기</b>맨 위 가운데 <u>바람 화살표</u>를 보세요. 그쪽으로 휘어 날아가요.<br>점선 조준선을 보고 힘을 맞춰 봐요!',
- '<b>③ 무기 · 이동</b>가운데 아래에서 <u>특수 무기</u>를 골라 보세요 (하나씩뿐이니 아껴요!).<br>왼쪽 ◀ ▶ 로 걷고, 오른쪽 ▲ 로 점프해서 자리를 잡아요.'];
+ '<b>③ 무기 · 이동</b>오른쪽 아래에서 <u>특수 무기</u>를 골라 보세요 (하나씩뿐이니 아껴요!).<br>왼쪽 <u>동그란 조이스틱</u>을 밀면 걷고, 대각선 위로 꾹 누르면 점프해요.'];
 function showTip(n){const el=document.getElementById('tip');if(!TIPS[n]){show('tip',false);S.tutOn=false;return;}el.innerHTML=TIPS[n];show('tip',true);if(n>=TIPS.length-1)store.set('tut',1);}
 function fire(u,vx,vy,item){if(u.control==='human')show('tip',false);
  item=item||u.sel;if(u.items[item]!==undefined&&u.items[item]<=0)item='ball';
