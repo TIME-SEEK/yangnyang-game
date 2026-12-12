@@ -499,7 +499,7 @@ const floorMax=()=>S.map.void?H+220:H-24;
    5. 유닛 (팀 구조: 1대1, 2대2, 3대3, 보스전 모두 같은 방식)
    ===================================================================== */
 // 주인공 이름은 양이·냥이 (aiden 확정). 같은 모습이면 같은 이름, 색이 다른 친구만 다른 이름
-const ENEMY_NAMES={cat:['냥이'],cat2:['회색냥','구름냥'],lamb:['양이'],lamb2:['파랑양','솜사탕양']};
+const ENEMY_NAMES={cat:['냥이'],cat2:['회색냥'],lamb:['양이'],lamb2:['파랑양']};
 function makeUnit(o){const items=Object.fromEntries(ITEM_ORDER.map(k=>[k,ITEMS[k].count]));
  return Object.assign({x:0,y:0,vy:0,hp:100,maxHp:100,face:1,anim:'idle',animT:0,items,sel:'ball',fuel:100,scale:1,down:false,shield:0,maxShield:0,ai:{ae:3,pe:.05}},o);}
 function hand(u){if(u.sprite==='cloudboss')return [u.x,u.y-40];if(BODY['S_'+u.sprite])return [u.x+SPR_HOLD.rel[0]*u.face*u.scale,u.y+SPR_HOLD.rel[1]*u.scale];return [u.x-8*u.face*u.scale,u.y-66*u.scale];}
@@ -508,7 +508,7 @@ function hitDist(u,px,py){if(/^(lamb|cat)2?$/.test(u.sprite)){const s=u.scale,yy
 function hitC(u){if(u.sprite==='moonrabbit')return [u.x,u.y-62,42];if(u.sprite==='cloudboss')return [u.x,u.y-55,52];if(u.sprite==='snowman')return [u.x,u.y-70,46];return /^(lamb|cat)2?$/.test(u.sprite)?[u.x,u.y-52*u.scale,33*u.scale]:[u.x,u.y-40*u.scale,30*u.scale];}
 
 // 난이도: d는 1-1에서 0, 마지막 스테이지에서 1. 이 표의 숫자만 바꾸면 전체 난이도가 조절돼요.
-const DIFF={aim:[9.5,4.6],power:[.11,.05],foeHp:[80,110],bossHp:[90,170],bossAim:[8,4],foeDmg:[.8,1.05],dots:[12,6],special:[.1,.6],curve:1.4,helpAfter:2,helpHp:.85,helpAim:2};
+const DIFF={aim:[9.5,4.6],power:[.11,.05],foeHp:[80,110],bossHp:[90,170],bossAim:[8,4],foeDmg:[.8,1.13],dots:[12,6],special:[.1,.6],curve:1.4,helpAfter:2,helpHp:.85,helpAim:2};
 const lerp=(r,d)=>r[0]+(r[1]-r[0])*d;
 const stageD=st=>(st.g/(STAGES.length-1))**DIFF.curve;// 처음엔 천천히, 4~5장에서 가파르게 어려워지는 곡선
 const easeK=()=>S&&S.mode==='stage'&&S.stage?clamp(S.stage.g/9,0,1):1;// 1장~2장 초반: 평평한 땅·가까운 거리·약한 바람
@@ -919,7 +919,7 @@ function startTurn(){
  if(u.tangle){u.tangle=false;u.tangled=true;S.turnNo++;say(u,u.sprite.startsWith('cat')?'냥?! 털실에 꽁꽁~ 못 던지겠다냥!':'메에?! 털실에 묶여서 못 던지겠어~',1.8);setBanner(`${u.name} 꽁꽁 묶여서 한 번 쉬어요!`,'#ff6fae',1.2);SFX.boing();S.lastShooter=null;S.state='pause';S.stateT=1.7;['items','itemInfo','move','fuel'].forEach(i=>show(i,false));return;}
  const W_=WEATHERS[S.weatherK].wind;S.wind=Math.round(rnd(-W_,W_)*(.35+.65*easeK()));
  S.turnNo++;
- if(u.control==='human'){S.state='aim';S.timer=20;SFX.turn();if(u.team===0&&S.mode!=='friend'&&!u.lead)setBanner(`${u.name} 차례!`,'#ff7aa2',.9);else setBanner(S.mode==='friend'?`${u.team+1}P ${u.name} 차례!`:'내 차례!',u.team?'#3fb68b':'#ff7aa2',.9);renderItems();show('items',true);show('itemInfo',true);show('move',true);show('fuel',true);if(S.tutOn&&u.team===0)showTip(++S.tipN);}
+ if(u.control==='human'){S.state='aim';S.timer=20;SFX.turn();if(u.team===0&&S.mode!=='friend'&&!u.lead)setBanner(`${u.name} 차례!`,'#ff7aa2',.9);else setBanner(S.mode==='friend'?`${u.team+1}P ${u.name} 차례!`:'내 차례!',u.team?'#3fb68b':'#ff7aa2',.9);renderItems();const _ii=document.getElementById('itemInfo');clearTimeout(window._iiT);_ii.style.opacity=0;show('items',true);show('itemInfo',true);show('move',true);show('fuel',true);if(S.tutOn&&u.team===0)showTip(++S.tipN);}
  else{S.state='ai';S.stateT=1.7;S.aiDone=false;aiPickWalk(u);show('items',false);show('itemInfo',false);show('move',false);show('fuel',false);}}
 function lightning(x,dmg,label){SFX.bolt();const gy=hgt[Math.round(x)]<=H?hgt[Math.round(x)]:H;const pts=[];let y=0,xx=x+rnd(-60,60);while(y<gy){pts.push([xx,y]);y+=rnd(25,50);xx+=rnd(-25,25);}pts.push([x,gy]);bolt={pts,t:0};flash=1;
  if(gy<H)carve(x,gy,26);burst(x,gy,'#fff59d',24,260);shake=12;setBanner(label,'#5a5fd6',1);
@@ -957,7 +957,7 @@ let joyUp=false;
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>J.addEventListener(ev,e=>{if(e.pointerId===pid)end();}));}
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft')moveDir=-1;if(e.key==='ArrowRight')moveDir=1;if(e.key==='ArrowUp'||e.key===' ')joyUp=true;});
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')moveDir=0;if(e.key==='ArrowUp'||e.key===' ')joyUp=false;});
-const MOVE_SPEED=85,FUEL_PER_PX=2.6,JUMP_COST=30;// 한 턴에 약 38px(몸 1개 남짓)만 움직여요. 점프 중 옆으로 가는 것도 게이지를 써요
+const MOVE_SPEED=95,FUEL_PER_PX=1.1,JUMP_COST=25;// 한 턴에 약 90px(몸 2개 남짓) 움직여요. 점프 중 옆으로 가는 것도 게이지를 써요
 function updateMove(dt){if(S&&S.state==='aim'&&joyUp&&!drag)jump();if(!S||S.state!=='aim'||!moveDir||drag)return;const u=S.cur;if(u.fly)return;
  const gy=hgt[Math.round(u.x)],air=u.y<gy-1;if(u.fuel<=0)return;
  const nx=clamp(u.x+moveDir*MOVE_SPEED*dt,20,W-20),ny=hgt[Math.round(nx)];
@@ -1020,7 +1020,7 @@ function render(dt){updCam(dt);
  drawSky();if(terrDirty)drawTerrain();drawDeco();ctx.save();ctx.setTransform(1,0,0,1,offX-TPAD*scale+sx*scale,sy*scale);ctx.drawImage(terrCanvas,0,0);ctx.restore();drawWater();
  for(const u of S.units)if(u.down)drawUnit(u);for(const u of S.units)if(!u.down)drawUnit(u);
  // 화면 밖에 있는 캐릭터는 가장자리에 화살표로 알려줘요
- for(const u of S.units){if(u.down)continue;const L=u.x<EX0+10,Rr=u.x>EX1-10;if(!L&&!Rr)continue;const k=hk*1.2,x=L?EX0+22*k:EX1-22*k,y=clamp(u.y-50,EY0+120,H-140),d=L?-1:1;
+ const edgeY={L:[],R:[]};for(const u of S.units){if(u.down)continue;const L=u.x<EX0+10,Rr=u.x>EX1-10;if(!L&&!Rr)continue;const k=hk*1.2,x=L?EX0+22*k:EX1-22*k,d=L?-1:1,ey=edgeY[L?'L':'R'];let y=clamp(u.y-50,EY0+120,H-140);for(const q of ey)if(Math.abs(q-y)<40*k)y=q+40*k;ey.push(y);// 여러 명이면 겹치지 않게 아래로
   ctx.fillStyle=u.team?'#ff6b8b':'#5fcf6a';ctx.strokeStyle='#fff';ctx.lineWidth=3*k;ctx.beginPath();ctx.moveTo(x+d*14*k,y);ctx.lineTo(x-d*6*k,y-13*k);ctx.lineTo(x-d*6*k,y+13*k);ctx.closePath();ctx.stroke();ctx.fill();
   txt(u.name,x-d*10*k,y-20*k,13*k,'#fff','#3b3355',4,L?'left':'right');}
  if(S.state==='ai'&&S.cur&&S.stateT>.15){const u=S.cur,[,bh]=SIZE[u.sprite];const by=u.y-bh*u.scale-80;ctx.fillStyle='#fff';rr(u.x-44,by,88,30,14);ctx.fill();txt('조준 중…',u.x,by+21,16,'#3b3355','',0);}
@@ -1075,10 +1075,10 @@ function openIntro(st){introStage=st;introEnv=rollEnv(st);const foes=buildStageU
   <div class="env"><span>${MAPS[introEnv.map].name}</span><span>${TIMES[introEnv.timeK].name}</span><span>${WEATHERS[introEnv.weatherK].name}</span>${MAPS[introEnv.map].grav?'<span>약한 중력</span>':''}${helped(st)?'<span>도움 모드: 상대가 조금 약해져요</span>':''}</div>
   <div class="foes">${al}${al?'<div class="foe" style="justify-content:center;font-size:1.4em">VS</div>':''}${fs}</div>
   <div class="ms"><div><b>★</b>승리하기</div>${st.missions.map((m,i)=>`<div><b>${i?'★★★':'★★'}</b>${mText(m,st)}${best['m'+i]?' <span class="ok">달성</span>':''}</div>`).join('')}</div>
-  <div class="row2"><button class="btn w" id="iBack">뒤로</button><button class="btn w" id="iReroll">날씨 다시 뽑기</button><button class="btn y" id="iGo">출발!</button></div>`;
+  <div class="row2"><button class="btn w" id="iBack">뒤로</button>${st.g<2?'':'<button class="btn w" id="iReroll">날씨 다시 뽑기</button>'}<button class="btn y" id="iGo">출발!</button></div>`;
  show('result',false);show('intro',true);
  document.getElementById('iBack').onclick=()=>{if(S&&S.mode!=='idle')goHome();else show('intro',false);};
- document.getElementById('iReroll').onclick=()=>openIntro(st);
+ {const rb=document.getElementById('iReroll');if(rb)rb.onclick=()=>openIntro(st);}
  document.getElementById('iGo').onclick=()=>begin('stage',buildStageUnits(st),introEnv,st);}
 function mText(m,st){return m==='fast'?`${st.fastN}턴 안에 승리`:MISSIONS[m].t;}
 function finish(){
